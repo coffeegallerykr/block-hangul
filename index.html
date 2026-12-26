@@ -595,7 +595,7 @@
     <div class="stats">
       <span class="pill">🪙 <strong id="st-coins">0</strong></span>
       <span class="pill">⭐ <strong id="st-stars">0</strong></span>
-      <span class="pill">📦 <strong id="st-dex">0</strong>/108</span>
+      <span class="pill">📦 <strong id="st-dex">0</strong>/200</span>
     </div>
   </header>
 
@@ -699,7 +699,7 @@
   <div id="view-dex" class="hidden">
     <section class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <h2 style="margin:0;font-size:20px">📦 내 보물 도감 (<span id="dex-progress-txt">0/108</span>)</h2>
+        <h2 style="margin:0;font-size:20px">📦 내 보물 도감 (<span id="dex-progress-txt">0/200</span>)</h2>
         <span class="target-sub">잘 쓸수록 에픽·전설 보물이 모여요!</span>
       </div>
       <div class="progress-track" style="margin-bottom:12px"><div class="progress-bar" id="dex-progress-bar"></div></div>
@@ -4927,7 +4927,7 @@
 ];
 
   // 72 collectible rewards across 4 themed collections
-  var DEX_CATS = [{"id": "all", "label": "전체 (108)"}, {"id": "m_char", "label": "🍄 마리오 캐릭터"}, {"id": "m_item", "label": "⭐ 마리오 아이템"}, {"id": "mc_char", "label": "🧑‍🌾 마크 캐릭터"}, {"id": "mc_item", "label": "💎 마크 아이템"}];
+  var DEX_CATS = [{"id": "all", "label": "전체 (200)"}, {"id": "m_char", "label": "🍄 마리오 캐릭터"}, {"id": "m_item", "label": "⭐ 마리오 아이템"}, {"id": "mc_char", "label": "🧑‍🌾 마크 캐릭터"}, {"id": "mc_item", "label": "💎 마크 아이템"}];
   var activeDexCat = "all";
   var REWARDS = [
   {
@@ -5685,6 +5685,650 @@
     "icon": "🍎",
     "name": "황금 사과",
     "tier": "legend"
+  },
+  {
+    "id": "ex_0",
+    "cat": "m_char",
+    "icon": "🔥",
+    "name": "파이어 마리오",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_1",
+    "cat": "m_char",
+    "icon": "❄️",
+    "name": "아이스 마리오",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_2",
+    "cat": "m_char",
+    "icon": "🦝",
+    "name": "너구리 마리오",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_3",
+    "cat": "m_char",
+    "icon": "🐱",
+    "name": "고양이 마리오",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_4",
+    "cat": "m_char",
+    "icon": "🩶",
+    "name": "메탈 마리오",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_5",
+    "cat": "m_char",
+    "icon": "🌟",
+    "name": "골드 마리오",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_6",
+    "cat": "m_char",
+    "icon": "🌈",
+    "name": "무적 마리오",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_7",
+    "cat": "m_char",
+    "icon": "🔥",
+    "name": "파이어 루이지",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_8",
+    "cat": "m_char",
+    "icon": "❄️",
+    "name": "아이스 루이지",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_9",
+    "cat": "m_char",
+    "icon": "🐱",
+    "name": "고양이 루이지",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_10",
+    "cat": "m_char",
+    "icon": "🔥",
+    "name": "파이어 피치",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_11",
+    "cat": "m_char",
+    "icon": "🐱",
+    "name": "고양이 피치",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_12",
+    "cat": "m_char",
+    "icon": "❤️",
+    "name": "빨강 요시",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_13",
+    "cat": "m_char",
+    "icon": "💙",
+    "name": "파랑 요시",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_14",
+    "cat": "m_char",
+    "icon": "💛",
+    "name": "노랑 요시",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_15",
+    "cat": "m_char",
+    "icon": "💗",
+    "name": "분홍 요시",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_16",
+    "cat": "m_char",
+    "icon": "🖤",
+    "name": "검정 요시",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_17",
+    "cat": "m_char",
+    "icon": "🤍",
+    "name": "흰색 요시",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_18",
+    "cat": "m_char",
+    "icon": "🩵",
+    "name": "하늘 요시",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_19",
+    "cat": "m_char",
+    "icon": "🧡",
+    "name": "주황 요시",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_20",
+    "cat": "m_char",
+    "icon": "💜",
+    "name": "보라 요시",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_21",
+    "cat": "m_char",
+    "icon": "💙",
+    "name": "파랑 키노피오",
+    "tier": "common"
+  },
+  {
+    "id": "ex_22",
+    "cat": "m_char",
+    "icon": "💛",
+    "name": "노랑 키노피오",
+    "tier": "common"
+  },
+  {
+    "id": "ex_23",
+    "cat": "m_char",
+    "icon": "💚",
+    "name": "초록 키노피오",
+    "tier": "common"
+  },
+  {
+    "id": "ex_24",
+    "cat": "m_char",
+    "icon": "💀",
+    "name": "드라이 쿠파",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_25",
+    "cat": "m_char",
+    "icon": "✨",
+    "name": "골드 쿠파",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_26",
+    "cat": "m_item",
+    "icon": "✨",
+    "name": "골드 굼바",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_27",
+    "cat": "m_item",
+    "icon": "💙",
+    "name": "파랑 헤이호",
+    "tier": "common"
+  },
+  {
+    "id": "ex_28",
+    "cat": "m_item",
+    "icon": "💛",
+    "name": "노랑 헤이호",
+    "tier": "common"
+  },
+  {
+    "id": "ex_29",
+    "cat": "m_item",
+    "icon": "💚",
+    "name": "초록 헤이호",
+    "tier": "common"
+  },
+  {
+    "id": "ex_30",
+    "cat": "m_item",
+    "icon": "💗",
+    "name": "핑크 헤이호",
+    "tier": "common"
+  },
+  {
+    "id": "ex_31",
+    "cat": "m_item",
+    "icon": "🏆",
+    "name": "황금 버섯",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_32",
+    "cat": "m_item",
+    "icon": "🟣",
+    "name": "독 버섯",
+    "tier": "common"
+  },
+  {
+    "id": "ex_33",
+    "cat": "m_item",
+    "icon": "🪽",
+    "name": "날개 버섯",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_34",
+    "cat": "m_item",
+    "icon": "💙",
+    "name": "블루 스타",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_35",
+    "cat": "m_item",
+    "icon": "🌈",
+    "name": "레인보우 스타",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_36",
+    "cat": "m_item",
+    "icon": "🥈",
+    "name": "실버 코인",
+    "tier": "common"
+  },
+  {
+    "id": "ex_37",
+    "cat": "m_item",
+    "icon": "❤️",
+    "name": "레드 코인",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_38",
+    "cat": "m_item",
+    "icon": "💙",
+    "name": "블루 코인",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_39",
+    "cat": "m_item",
+    "icon": "💛",
+    "name": "골드 카트",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_40",
+    "cat": "m_item",
+    "icon": "🌈",
+    "name": "레인보우 카트",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_41",
+    "cat": "m_item",
+    "icon": "🔥",
+    "name": "파이어 카트",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_42",
+    "cat": "m_item",
+    "icon": "❄️",
+    "name": "아이스 카트",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_43",
+    "cat": "m_item",
+    "icon": "💎",
+    "name": "다이아 트로피",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_44",
+    "cat": "m_item",
+    "icon": "🥇",
+    "name": "황금 트로피",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_45",
+    "cat": "m_item",
+    "icon": "🔥",
+    "name": "메가 파이어볼",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_46",
+    "cat": "mc_char",
+    "icon": "💎",
+    "name": "다이아 스티브",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_47",
+    "cat": "mc_char",
+    "icon": "🖤",
+    "name": "네더라이트 스티브",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_48",
+    "cat": "mc_char",
+    "icon": "🟨",
+    "name": "황금 스티브",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_49",
+    "cat": "mc_char",
+    "icon": "⚙️",
+    "name": "철 스티브",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_50",
+    "cat": "mc_char",
+    "icon": "💚",
+    "name": "에메랄드 알렉스",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_51",
+    "cat": "mc_char",
+    "icon": "🔥",
+    "name": "파이어 알렉스",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_52",
+    "cat": "mc_char",
+    "icon": "⚡",
+    "name": "번개 크리퍼",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_53",
+    "cat": "mc_char",
+    "icon": "🟨",
+    "name": "황금 크리퍼",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_54",
+    "cat": "mc_char",
+    "icon": "💗",
+    "name": "핑크 크리퍼",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_55",
+    "cat": "mc_char",
+    "icon": "❄️",
+    "name": "눈 크리퍼",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_56",
+    "cat": "mc_char",
+    "icon": "💙",
+    "name": "블루 엔더맨",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_57",
+    "cat": "mc_char",
+    "icon": "🟨",
+    "name": "황금 좀비",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_58",
+    "cat": "mc_char",
+    "icon": "💎",
+    "name": "다이아 좀비",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_59",
+    "cat": "mc_char",
+    "icon": "🖤",
+    "name": "위더 스켈레톤",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_60",
+    "cat": "mc_char",
+    "icon": "🔥",
+    "name": "네더 스켈레톤",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_61",
+    "cat": "mc_char",
+    "icon": "💚",
+    "name": "동굴 거미",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_62",
+    "cat": "mc_char",
+    "icon": "💎",
+    "name": "크리스탈 드래곤",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_63",
+    "cat": "mc_char",
+    "icon": "🔥",
+    "name": "파이어 드래곤",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_64",
+    "cat": "mc_char",
+    "icon": "💙",
+    "name": "블루 아홀로틀",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_65",
+    "cat": "mc_char",
+    "icon": "🟨",
+    "name": "골드 아홀로틀",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_66",
+    "cat": "mc_char",
+    "icon": "🩵",
+    "name": "시안 아홀로틀",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_67",
+    "cat": "mc_char",
+    "icon": "🤍",
+    "name": "눈 여우",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_68",
+    "cat": "mc_char",
+    "icon": "🧡",
+    "name": "레드 판다",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_69",
+    "cat": "mc_char",
+    "icon": "💗",
+    "name": "핑크 양",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_70",
+    "cat": "mc_char",
+    "icon": "💙",
+    "name": "파랑 양",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_71",
+    "cat": "mc_char",
+    "icon": "🌈",
+    "name": "무지개 양",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_72",
+    "cat": "mc_item",
+    "icon": "✨",
+    "name": "인챈트 다이아 검",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_73",
+    "cat": "mc_item",
+    "icon": "🌟",
+    "name": "인챈트 네더라이트 검",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_74",
+    "cat": "mc_item",
+    "icon": "✨",
+    "name": "인챈트 다이아 곡괭이",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_75",
+    "cat": "mc_item",
+    "icon": "⚡",
+    "name": "인챈트 삼지창",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_76",
+    "cat": "mc_item",
+    "icon": "🔥",
+    "name": "인챈트 불꽃 활",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_77",
+    "cat": "mc_item",
+    "icon": "💚",
+    "name": "에메랄드 갑옷",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_78",
+    "cat": "mc_item",
+    "icon": "🟨",
+    "name": "황금 갑옷",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_79",
+    "cat": "mc_item",
+    "icon": "⚙️",
+    "name": "철 갑옷",
+    "tier": "common"
+  },
+  {
+    "id": "ex_80",
+    "cat": "mc_item",
+    "icon": "🔴",
+    "name": "레드스톤 횃불",
+    "tier": "common"
+  },
+  {
+    "id": "ex_81",
+    "cat": "mc_item",
+    "icon": "🔵",
+    "name": "영혼 횃불",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_82",
+    "cat": "mc_item",
+    "icon": "✨",
+    "name": "마법의 황금 사과",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_83",
+    "cat": "mc_item",
+    "icon": "💎",
+    "name": "다이아몬드 블록",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_84",
+    "cat": "mc_item",
+    "icon": "💚",
+    "name": "에메랄드 블록",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_85",
+    "cat": "mc_item",
+    "icon": "🖤",
+    "name": "네더라이트 블록",
+    "tier": "legend"
+  },
+  {
+    "id": "ex_86",
+    "cat": "mc_item",
+    "icon": "🟣",
+    "name": "엔더 진주",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_87",
+    "cat": "mc_item",
+    "icon": "👁️",
+    "name": "엔더의 눈",
+    "tier": "rare"
+  },
+  {
+    "id": "ex_88",
+    "cat": "mc_item",
+    "icon": "🧪",
+    "name": "신속 포션",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_89",
+    "cat": "mc_item",
+    "icon": "❤️",
+    "name": "치유 포션",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ex_90",
+    "cat": "mc_item",
+    "icon": "🚀",
+    "name": "폭죽 로켓",
+    "tier": "common"
+  },
+  {
+    "id": "ex_91",
+    "cat": "mc_item",
+    "icon": "🔔",
+    "name": "황금 종",
+    "tier": "rare"
   }
 ];
 
