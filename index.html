@@ -419,36 +419,90 @@
     font-weight: 700;
   }
 
-  /* Reward toast banner */
-  .reward-banner {
+  /* Reward full-screen centered popup modal */
+  .reward-backdrop {
     display: none;
-    background: linear-gradient(135deg, #FFF3B0 0%, #FFD60A 100%);
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgb(15 23 42 / .68);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+  }
+  .reward-backdrop.open {
+    display: flex;
+  }
+  .reward-banner {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(155deg, #FFF7C2 0%, #FFD60A 65%, #F5B400 100%);
     color: #1A1F2C;
-    border: 3px solid var(--border);
-    box-shadow: var(--shadow);
-    border-radius: var(--r);
-    padding: 16px;
+    border: 4px solid var(--border);
+    box-shadow: 0 10px 0 #1E293B, 0 24px 60px rgb(0 0 0 / .45);
+    border-radius: 26px;
+    padding: 24px 20px;
     text-align: center;
+    display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-  }
-  .reward-banner.open {
-    display: flex;
-    animation: pop 240ms cubic-bezier(.2,1.4,.4,1);
+    gap: 10px;
+    animation: pop 280ms cubic-bezier(.18,1.45,.4,1);
   }
   @keyframes pop {
-    from { transform: scale(.86); opacity: 0; }
-    to   { transform: scale(1); opacity: 1; }
+    from { transform: scale(.72) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
   }
-  .reward-icon { font-size: 52px; line-height: 1; }
-  .reward-stars { font-size: 28px; letter-spacing: 4px; }
-  .reward-title { font-size: 22px; margin: 0; }
+  .rw-tags {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+  .rw-tier {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 2px solid #1E293B;
+    background: #fff;
+    color: #1A1F2C;
+  }
+  .rw-tier.legend { background: #7C3AED; color: #fff; }
+  .rw-tier.rare   { background: #2563EB; color: #fff; }
+  .rw-tier.uncommon { background: #16A34A; color: #fff; }
+  .rw-new {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 2px solid #1E293B;
+    background: #E53935;
+    color: #fff;
+  }
+  .reward-icon {
+    font-size: 88px;
+    line-height: 1.05;
+    margin: 4px 0;
+    filter: drop-shadow(0 6px 0 rgb(0 0 0 / .16));
+  }
+  .reward-stars { font-size: 32px; letter-spacing: 6px; }
+  .reward-title { font-size: 26px; margin: 0; line-height: 1.15; }
   .reward-msg {
     margin: 0;
     font-family: Pretendard, system-ui, sans-serif;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
+    color: #3B2D00;
+  }
+  .rw-btns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 6px;
   }
 
   /* Collection Dex */
@@ -552,13 +606,22 @@
     <button type="button" class="tab" data-tab="parent">⚙️ 부모 설정</button>
   </nav>
 
-  <!-- Reward popup banner (inline, never uses alert) -->
-  <div class="reward-banner" id="reward-banner" aria-live="polite">
-    <div class="reward-icon" id="rw-icon">🎁</div>
-    <div class="reward-stars" id="rw-stars">⭐⭐⭐</div>
-    <h2 class="reward-title" id="rw-title">와아! 대성공!</h2>
-    <p class="reward-msg" id="rw-msg">코인 +20 · 새 블록 획득!</p>
-    <button type="button" class="btn-big btn-go" id="rw-next" style="width:100%;max-width:300px">다음 글자 도전! ▶</button>
+  <!-- Reward full-screen popup modal (never uses alert) -->
+  <div class="reward-backdrop" id="reward-banner" aria-live="polite" role="dialog" aria-modal="true">
+    <div class="reward-banner">
+      <div class="rw-tags">
+        <span class="rw-tier" id="rw-tier">일반</span>
+        <span class="rw-new hidden" id="rw-new">NEW!</span>
+      </div>
+      <div class="reward-icon" id="rw-icon" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap">🎁</div>
+      <div class="reward-stars" id="rw-stars">⭐⭐⭐</div>
+      <h2 class="reward-title" id="rw-title">캐릭터 획득!</h2>
+      <p class="reward-msg" id="rw-msg">코인 +30 · 새 보물 획득!</p>
+      <div class="rw-btns">
+        <button type="button" class="btn-big btn-go" id="rw-next" style="width:100%">다음 글자 도전! ▶</button>
+        <button type="button" class="btn-big btn-soft" id="rw-dex" style="width:100%;min-height:46px;font-size:16px">📦 보물 도감에서 보기</button>
+      </div>
+    </div>
   </div>
 
   <!-- PLAY TAB -->
@@ -5920,17 +5983,51 @@
     return "일반";
   }
 
-  function showReward(stars, pct, rw, coinGain, isChest) {
-    el("rw-icon").textContent = rw.icon;
+  function showRewardMulti(stars, pct, items, coinGain, isChest) {
+    var topTier = "common";
+    var rank = { common: 0, uncommon: 1, rare: 2, legend: 3 };
+    items.forEach(function (it) { if (rank[it.rw.tier] > rank[topTier]) topTier = it.rw.tier; });
+    var tierEl = el("rw-tier");
+    tierEl.textContent = "최고 " + tierLabel(topTier) + " · " + items.length + "개 획득!";
+    tierEl.className = "rw-tier " + topTier;
+    var hasNew = items.some(function (it) { return it.isNew; });
+    el("rw-new").classList.toggle("hidden", !hasNew);
+    var iconBox = el("rw-icon");
+    iconBox.innerHTML = "";
+    items.forEach(function (it) {
+      var wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.7);border:3px solid #1E293B;border-radius:16px;padding:8px 10px;min-width:78px;";
+      wrap.innerHTML = '<span style="font-size:48px;line-height:1">' + it.rw.icon + '</span>' +
+        '<span style="font-size:12px;font-weight:800;font-family:Pretendard,sans-serif;color:#1A1F2C">' + (it.isNew ? "✨" : "") + it.rw.name + '</span>';
+      iconBox.appendChild(wrap);
+    });
     el("rw-stars").textContent = isChest ? "🎁✨🎁" : ("⭐".repeat(stars) + "☆".repeat(3 - stars));
-    el("rw-title").textContent = isChest ? (rw.name + " 획득!") : (stars === 3 ? "와아! 완벽해!!" : (stars === 2 ? "정말 잘 썼어!" : "도전 성공!"));
-    var isNew = getDexCount(rw.id) === 1;
-    el("rw-msg").textContent = (isChest ? "" : ("정확도 " + pct + "% · 코인 +" + coinGain + " · ")) +
-      (isNew ? "NEW! " : "") + rw.name + " 획득!";
-    el("rw-next").textContent = isChest ? "계속 쓰기 모험! ▶" : "다음 글자 도전! ▶";
+    el("rw-title").textContent = items.length >= 3 ? "대박! 보물 " + items.length + "개!" : (items[0].rw.name + (items.length > 1 ? " 외 " + (items.length - 1) + "개!" : " 획득!"));
+    el("rw-msg").textContent = isChest ? "보물 상자 대방출!" : ("정확도 " + pct + "% · 코인 +" + coinGain + "개! · 보물 " + items.length + "개 획득!");
+    el("rw-next").textContent = isChest ? "계속 쓰기 모험! ▶" : (randomMode ? "다음 랜덤 도전! 🎲" : "다음 글자 도전! ▶");
     el("reward-banner").classList.add("open");
-    el("reward-banner").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
+
+  function grantMany(count, stars, forceEpic) {
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var rw = pickReward(stars, forceEpic);
+      addDex(rw.id);
+      out.push({ rw: rw, isNew: getDexCount(rw.id) === 1 });
+    }
+    return out;
+  }
+
+  el("rw-dex").addEventListener("click", function () {
+    el("reward-banner").classList.remove("open");
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
+      x.classList.toggle("active", x.dataset.tab === "dex");
+    });
+    el("view-play").classList.add("hidden");
+    el("view-dex").classList.remove("hidden");
+    el("view-parent").classList.add("hidden");
+    renderDex();
+  });
 
   function renderHud() {
     el("st-coins").textContent = coins;
@@ -6090,15 +6187,14 @@
     el("acc-text").innerHTML = "정확도 <strong>" + res.pct + "%</strong> · 별 " + res.stars + "개!";
     var it = currentItem();
     setStars(it.id, res.stars);
-    var coinGain = res.stars * 10;
+    var coinGain = res.stars === 3 ? 70 : (res.stars === 2 ? 40 : 20);
     coins += coinGain;
     sKey("bh_coins", coins);
-    var rw = pickReward(res.stars);
-    addDex(rw.id);
+    var gained = grantMany(res.stars, res.stars, false);
     if (res.stars >= 3) sfxWin(); else sfxCoin();
     renderHud();
     renderStrip();
-    showReward(res.stars, res.pct, rw, coinGain, false);
+    showRewardMulti(res.stars, res.pct, gained, coinGain, false);
   });
 
   var randomMode = false;
@@ -6164,11 +6260,10 @@
     coins -= 30;
     sKey("bh_coins", coins);
     el("chest-msg").textContent = "";
-    var rw = pickReward(2, false);
-    addDex(rw.id);
+    var gained = grantMany(2, 2, false);
     sfxWin();
     renderHud();
-    showReward(2, 100, rw, 0, true);
+    showRewardMulti(2, 100, gained, 0, true);
   });
 
   el("btn-chest-epic").addEventListener("click", function () {
@@ -6179,11 +6274,10 @@
     coins -= 80;
     sKey("bh_coins", coins);
     el("chest-msg").textContent = "";
-    var rw = pickReward(3, true);
-    addDex(rw.id);
+    var gained = grantMany(3, 3, true);
     sfxWin();
     renderHud();
-    showReward(3, 100, rw, 0, true);
+    showRewardMulti(3, 100, gained, 0, true);
   });
 
   // Parent settings
