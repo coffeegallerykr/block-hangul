@@ -595,7 +595,7 @@
     <div class="stats">
       <span class="pill">🪙 <strong id="st-coins">0</strong></span>
       <span class="pill">⭐ <strong id="st-stars">0</strong></span>
-      <span class="pill">📦 <strong id="st-dex">0</strong>/200</span>
+      <span class="pill">📦 <strong id="st-dex">0</strong>/320</span>
     </div>
   </header>
 
@@ -699,7 +699,7 @@
   <div id="view-dex" class="hidden">
     <section class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <h2 style="margin:0;font-size:20px">📦 내 보물 도감 (<span id="dex-progress-txt">0/200</span>)</h2>
+        <h2 style="margin:0;font-size:20px">📦 내 보물 도감 (<span id="dex-progress-txt">0/320</span>)</h2>
         <span class="target-sub">잘 쓸수록 에픽·전설 보물이 모여요!</span>
       </div>
       <div class="progress-track" style="margin-bottom:12px"><div class="progress-bar" id="dex-progress-bar"></div></div>
@@ -4927,7 +4927,7 @@
 ];
 
   // 72 collectible rewards across 4 themed collections
-  var DEX_CATS = [{"id": "all", "label": "전체 (200)"}, {"id": "m_char", "label": "🍄 마리오 캐릭터"}, {"id": "m_item", "label": "⭐ 마리오 아이템"}, {"id": "mc_char", "label": "🧑‍🌾 마크 캐릭터"}, {"id": "mc_item", "label": "💎 마크 아이템"}];
+  var DEX_CATS = [{"id": "all", "label": "전체 (320)"}, {"id": "m_char", "label": "🍄 마리오 캐릭터"}, {"id": "m_item", "label": "⭐ 마리오 아이템"}, {"id": "mc_char", "label": "🧑‍🌾 마크 캐릭터"}, {"id": "mc_item", "label": "💎 마크 아이템"}];
   var activeDexCat = "all";
   var REWARDS = [
   {
@@ -6328,6 +6328,846 @@
     "cat": "mc_item",
     "icon": "🔔",
     "name": "황금 종",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_0",
+    "cat": "m_char",
+    "icon": "🪨",
+    "name": "쿵쿵",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_1",
+    "cat": "m_char",
+    "icon": "🦔",
+    "name": "쪼르뚜",
+    "tier": "common"
+  },
+  {
+    "id": "m2_2",
+    "cat": "m_char",
+    "icon": "☁️",
+    "name": "김수한무",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_3",
+    "cat": "m_char",
+    "icon": "🐟",
+    "name": "뽀꾸뽀꾸",
+    "tier": "common"
+  },
+  {
+    "id": "m2_4",
+    "cat": "m_char",
+    "icon": "🦑",
+    "name": "징오징오",
+    "tier": "common"
+  },
+  {
+    "id": "m2_5",
+    "cat": "m_char",
+    "icon": "🐙",
+    "name": "대왕 징오징오",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_6",
+    "cat": "m_char",
+    "icon": "💣",
+    "name": "매그넘 킬러",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_7",
+    "cat": "m_char",
+    "icon": "⚡",
+    "name": "찌르르",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_8",
+    "cat": "m_char",
+    "icon": "🦔",
+    "name": "가시돌이",
+    "tier": "common"
+  },
+  {
+    "id": "m2_9",
+    "cat": "m_char",
+    "icon": "🪨",
+    "name": "바위돌이",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_10",
+    "cat": "m_char",
+    "icon": "🐶",
+    "name": "멍멍이(완완)",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_11",
+    "cat": "m_char",
+    "icon": "🟤",
+    "name": "꼬마 굼바",
+    "tier": "common"
+  },
+  {
+    "id": "m2_12",
+    "cat": "m_char",
+    "icon": "🪽",
+    "name": "날개 굼바",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_13",
+    "cat": "m_char",
+    "icon": "👑",
+    "name": "거대 굼바",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_14",
+    "cat": "m_char",
+    "icon": "💀",
+    "name": "뼈 엉금엉금",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_15",
+    "cat": "m_char",
+    "icon": "🔥",
+    "name": "불꽃 엉금엉금",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_16",
+    "cat": "m_char",
+    "icon": "🪽",
+    "name": "날개 엉금엉금",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_17",
+    "cat": "m_char",
+    "icon": "❤️",
+    "name": "빨강 엉금엉금",
+    "tier": "common"
+  },
+  {
+    "id": "m2_18",
+    "cat": "m_char",
+    "icon": "💙",
+    "name": "파랑 엉금엉금",
+    "tier": "common"
+  },
+  {
+    "id": "m2_19",
+    "cat": "m_char",
+    "icon": "💛",
+    "name": "노랑 엉금엉금",
+    "tier": "common"
+  },
+  {
+    "id": "m2_20",
+    "cat": "m_char",
+    "icon": "💜",
+    "name": "보라 엉금엉금",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_21",
+    "cat": "m_char",
+    "icon": "❄️",
+    "name": "아이스 브러스",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_22",
+    "cat": "m_char",
+    "icon": "🪃",
+    "name": "부메랑 브러스",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_23",
+    "cat": "m_char",
+    "icon": "🔥",
+    "name": "파이어 브러스",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_24",
+    "cat": "m_char",
+    "icon": "🔨",
+    "name": "거대 해머브러스",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_25",
+    "cat": "m_char",
+    "icon": "🌺",
+    "name": "대왕 뻐끔플라워",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_26",
+    "cat": "m_char",
+    "icon": "❄️",
+    "name": "얼음 뻐끔플라워",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_27",
+    "cat": "m_char",
+    "icon": "🔥",
+    "name": "불꽃 뻐끔플라워",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_28",
+    "cat": "m_char",
+    "icon": "🟣",
+    "name": "독 뻐끔플라워",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_29",
+    "cat": "m_char",
+    "icon": "👻",
+    "name": "큰 부끄부끄",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_30",
+    "cat": "m_char",
+    "icon": "👻",
+    "name": "유령 부끄",
+    "tier": "common"
+  },
+  {
+    "id": "m2_31",
+    "cat": "m_char",
+    "icon": "🐧",
+    "name": "아기 펭귄",
+    "tier": "common"
+  },
+  {
+    "id": "m2_32",
+    "cat": "m_char",
+    "icon": "🐧",
+    "name": "어미 펭귄",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_33",
+    "cat": "m_char",
+    "icon": "🐬",
+    "name": "점프 돌고래",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_34",
+    "cat": "m_char",
+    "icon": "🐸",
+    "name": "꽃 개구리",
+    "tier": "common"
+  },
+  {
+    "id": "m2_35",
+    "cat": "m_char",
+    "icon": "☃️",
+    "name": "눈사람 친구",
+    "tier": "common"
+  },
+  {
+    "id": "m2_36",
+    "cat": "m_char",
+    "icon": "🔥",
+    "name": "버블(불꽃구슬)",
+    "tier": "common"
+  },
+  {
+    "id": "m2_37",
+    "cat": "m_char",
+    "icon": "🐉",
+    "name": "드래곤 도리",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_38",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "거대 쿠파",
+    "tier": "legend"
+  },
+  {
+    "id": "m2_39",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "래리",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_40",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "모튼",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_41",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "웬디",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_42",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "이기",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_43",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "로이",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_44",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "레미",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_45",
+    "cat": "m_char",
+    "icon": "🐢",
+    "name": "루드윅",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_46",
+    "cat": "m_char",
+    "icon": "🦍",
+    "name": "크랭키콩",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_47",
+    "cat": "m_char",
+    "icon": "🦍",
+    "name": "펑키콩",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_48",
+    "cat": "m_char",
+    "icon": "🐒",
+    "name": "딕시콩",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_49",
+    "cat": "m_char",
+    "icon": "🎤",
+    "name": "폴린",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_50",
+    "cat": "m_char",
+    "icon": "🎒",
+    "name": "캡틴 키노피오",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_51",
+    "cat": "m_char",
+    "icon": "🤖",
+    "name": "메카 쿠파",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_52",
+    "cat": "m_char",
+    "icon": "🐱",
+    "name": "네코 키노피오",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_53",
+    "cat": "m_char",
+    "icon": "🐰",
+    "name": "토텐(도둑토끼)",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_54",
+    "cat": "m_char",
+    "icon": "🦕",
+    "name": "왕 요시",
+    "tier": "legend"
+  },
+  {
+    "id": "m2_55",
+    "cat": "m_char",
+    "icon": "🐝",
+    "name": "여왕 벌",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_56",
+    "cat": "m_char",
+    "icon": "🪲",
+    "name": "스카라베",
+    "tier": "common"
+  },
+  {
+    "id": "m2_57",
+    "cat": "m_char",
+    "icon": "🦀",
+    "name": "게딱지 몬스터",
+    "tier": "common"
+  },
+  {
+    "id": "m2_58",
+    "cat": "m_char",
+    "icon": "🦖",
+    "name": "다이노 라이노",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_59",
+    "cat": "m_char",
+    "icon": "🌟",
+    "name": "반짝 치코",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_60",
+    "cat": "mc_char",
+    "icon": "🐮",
+    "name": "소",
+    "tier": "common"
+  },
+  {
+    "id": "m2_61",
+    "cat": "mc_char",
+    "icon": "🍄",
+    "name": "무쉬룸 소",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_62",
+    "cat": "mc_char",
+    "icon": "🤎",
+    "name": "갈색 무쉬룸",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_63",
+    "cat": "mc_char",
+    "icon": "🐷",
+    "name": "돼지",
+    "tier": "common"
+  },
+  {
+    "id": "m2_64",
+    "cat": "mc_char",
+    "icon": "🐔",
+    "name": "닭",
+    "tier": "common"
+  },
+  {
+    "id": "m2_65",
+    "cat": "mc_char",
+    "icon": "🐰",
+    "name": "토끼",
+    "tier": "common"
+  },
+  {
+    "id": "m2_66",
+    "cat": "mc_char",
+    "icon": "🐴",
+    "name": "말",
+    "tier": "common"
+  },
+  {
+    "id": "m2_67",
+    "cat": "mc_char",
+    "icon": "🐴",
+    "name": "당나귀",
+    "tier": "common"
+  },
+  {
+    "id": "m2_68",
+    "cat": "mc_char",
+    "icon": "🐴",
+    "name": "노새",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_69",
+    "cat": "mc_char",
+    "icon": "🦙",
+    "name": "라마",
+    "tier": "common"
+  },
+  {
+    "id": "m2_70",
+    "cat": "mc_char",
+    "icon": "🦙",
+    "name": "상인 라마",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_71",
+    "cat": "mc_char",
+    "icon": "🐱",
+    "name": "고양이",
+    "tier": "common"
+  },
+  {
+    "id": "m2_72",
+    "cat": "mc_char",
+    "icon": "🐆",
+    "name": "오셀롯",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_73",
+    "cat": "mc_char",
+    "icon": "🦜",
+    "name": "빨강 앵무새",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_74",
+    "cat": "mc_char",
+    "icon": "🦜",
+    "name": "파랑 앵무새",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_75",
+    "cat": "mc_char",
+    "icon": "🦜",
+    "name": "초록 앵무새",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_76",
+    "cat": "mc_char",
+    "icon": "🐢",
+    "name": "바다 거북",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_77",
+    "cat": "mc_char",
+    "icon": "🦑",
+    "name": "오징어",
+    "tier": "common"
+  },
+  {
+    "id": "m2_78",
+    "cat": "mc_char",
+    "icon": "✨",
+    "name": "빛나는 오징어",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_79",
+    "cat": "mc_char",
+    "icon": "🐟",
+    "name": "대구",
+    "tier": "common"
+  },
+  {
+    "id": "m2_80",
+    "cat": "mc_char",
+    "icon": "🐟",
+    "name": "연어",
+    "tier": "common"
+  },
+  {
+    "id": "m2_81",
+    "cat": "mc_char",
+    "icon": "🐡",
+    "name": "복어",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_82",
+    "cat": "mc_char",
+    "icon": "🐠",
+    "name": "열대어",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_83",
+    "cat": "mc_char",
+    "icon": "🐸",
+    "name": "개구리",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_84",
+    "cat": "mc_char",
+    "icon": "🫧",
+    "name": "올챙이",
+    "tier": "common"
+  },
+  {
+    "id": "m2_85",
+    "cat": "mc_char",
+    "icon": "🐪",
+    "name": "낙타",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_86",
+    "cat": "mc_char",
+    "icon": "🦕",
+    "name": "스니퍼",
+    "tier": "legend"
+  },
+  {
+    "id": "m2_87",
+    "cat": "mc_char",
+    "icon": "🛡️",
+    "name": "아르마딜로",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_88",
+    "cat": "mc_char",
+    "icon": "🐐",
+    "name": "염소",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_89",
+    "cat": "mc_char",
+    "icon": "🐻‍❄️",
+    "name": "북극곰",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_90",
+    "cat": "mc_char",
+    "icon": "🦇",
+    "name": "박쥐",
+    "tier": "common"
+  },
+  {
+    "id": "m2_91",
+    "cat": "mc_char",
+    "icon": "💀",
+    "name": "스켈레톤 말",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_92",
+    "cat": "mc_char",
+    "icon": "🧟",
+    "name": "좀비 말",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_93",
+    "cat": "mc_char",
+    "icon": "🧟",
+    "name": "주민 좀비",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_94",
+    "cat": "mc_char",
+    "icon": "🏜️",
+    "name": "허스크",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_95",
+    "cat": "mc_char",
+    "icon": "🌊",
+    "name": "드라운드",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_96",
+    "cat": "mc_char",
+    "icon": "❄️",
+    "name": "스트레이",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_97",
+    "cat": "mc_char",
+    "icon": "🧪",
+    "name": "보그드",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_98",
+    "cat": "mc_char",
+    "icon": "🔥",
+    "name": "마그마 큐브",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_99",
+    "cat": "mc_char",
+    "icon": "🐗",
+    "name": "호글린",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_100",
+    "cat": "mc_char",
+    "icon": "🐗",
+    "name": "조글린",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_101",
+    "cat": "mc_char",
+    "icon": "⚔️",
+    "name": "피글린 브루트",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_102",
+    "cat": "mc_char",
+    "icon": "🔴",
+    "name": "스트라이더",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_103",
+    "cat": "mc_char",
+    "icon": "🟣",
+    "name": "엔더마이트",
+    "tier": "common"
+  },
+  {
+    "id": "m2_104",
+    "cat": "mc_char",
+    "icon": "🪲",
+    "name": "실버피쉬",
+    "tier": "common"
+  },
+  {
+    "id": "m2_105",
+    "cat": "mc_char",
+    "icon": "📦",
+    "name": "셜커",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_106",
+    "cat": "mc_char",
+    "icon": "🦅",
+    "name": "팬텀",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_107",
+    "cat": "mc_char",
+    "icon": "🐡",
+    "name": "가디언",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_108",
+    "cat": "mc_char",
+    "icon": "👑",
+    "name": "엘더 가디언",
+    "tier": "legend"
+  },
+  {
+    "id": "m2_109",
+    "cat": "mc_char",
+    "icon": "🪓",
+    "name": "변명자",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_110",
+    "cat": "mc_char",
+    "icon": "🏹",
+    "name": "약탈자",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_111",
+    "cat": "mc_char",
+    "icon": "🔮",
+    "name": "소환사",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_112",
+    "cat": "mc_char",
+    "icon": "🦏",
+    "name": "파괴수",
+    "tier": "legend"
+  },
+  {
+    "id": "m2_113",
+    "cat": "mc_char",
+    "icon": "🧚",
+    "name": "벡스",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_114",
+    "cat": "mc_char",
+    "icon": "💨",
+    "name": "브리즈",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_115",
+    "cat": "mc_char",
+    "icon": "🌳",
+    "name": "크리킹",
+    "tier": "legend"
+  },
+  {
+    "id": "m2_116",
+    "cat": "mc_char",
+    "icon": "🐼",
+    "name": "아기 판다",
+    "tier": "rare"
+  },
+  {
+    "id": "m2_117",
+    "cat": "mc_char",
+    "icon": "🐝",
+    "name": "아기 꿀벌",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_118",
+    "cat": "mc_char",
+    "icon": "🐺",
+    "name": "갈색 늑대",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m2_119",
+    "cat": "mc_char",
+    "icon": "🐺",
+    "name": "눈 늑대",
     "tier": "rare"
   }
 ];
