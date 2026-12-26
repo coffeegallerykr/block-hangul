@@ -1,0 +1,6228 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>블록 한글 모험</title>
+<style>
+  :root {
+    --sky: #5C94FC;
+    --sky-dark: #1E293B;
+    --ground: #EEF5FF;
+    --card: #FFFFFF;
+    --fill: #F1F5F9;
+    --text: #1A1F2C;
+    --quiet: #5B6476;
+    --green: #3AA655;
+    --green-dark: #25733A;
+    --gold: #F5B400;
+    --gold-dark: #C27E00;
+    --red: #E53935;
+    --red-dark: #A52220;
+    --blue: #2563EB;
+    --blue-dark: #1B42A3;
+    --purple: #7C3AED;
+    --border: #1E293B;
+    --shadow: 0 5px 0 #1E293B;
+    --shadow-sm: 0 3px 0 #1E293B;
+    --r: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #131926;
+      --card: #1E2638;
+      --fill: #2A354D;
+      --text: #F8FAFC;
+      --quiet: #B4C0D4;
+      --border: #0A0E17;
+      --shadow: 0 5px 0 #0A0E17;
+      --shadow-sm: 0 3px 0 #0A0E17;
+    }
+  }
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Jua, Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: calc(8px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Header HUD */
+  .hud {
+    background: linear-gradient(135deg, #4F8CFF 0%, #3B76EE 60%, #2D5BD6 100%);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    color: #fff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #F5B400;
+    border: 3px solid #1E293B;
+    box-shadow: 0 3px 0 #1E293B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-shadow: 0 2px 0 rgb(0 0 0 / .28);
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: .92;
+    font-family: Pretendard, system-ui, sans-serif;
+  }
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: rgb(0 0 0 / .26);
+    border: 2px solid rgb(255 255 255 / .35);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 38px;
+  }
+
+  /* Nav tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .tab {
+    appearance: none;
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    min-height: 48px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 90ms ease-out;
+  }
+  .tab.active {
+    background: var(--gold);
+    color: #1A1F2C;
+  }
+  .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: var(--r);
+    padding: 10px;
+  }
+
+  /* World selector */
+  .worlds {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 720px) {
+    .worlds { grid-template-columns: repeat(3, 1fr); }
+  }
+  .world-btn {
+    appearance: none;
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 10px 8px;
+    min-height: 56px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .world-btn.active {
+    background: var(--green);
+    color: #fff;
+  }
+  .world-btn small {
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 11px;
+    opacity: .85;
+  }
+
+  /* Stage chips */
+  .stage-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 176px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px;
+  }
+  .stage-chip {
+    appearance: none;
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 20px;
+    min-width: 58px;
+    min-height: 56px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+  }
+  .stage-chip.active {
+    background: #FFE066;
+    color: #1A1F2C;
+    transform: translateY(-2px);
+  }
+  .stage-chip .mini-stars {
+    font-size: 10px;
+    margin-top: 2px;
+    letter-spacing: -1px;
+  }
+
+  /* Main play area */
+  .play-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (min-width: 780px) {
+    .play-grid {
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+    }
+    .target-title { font-size: 30px; }
+    .btn-big { min-height: 60px; font-size: 20px; }
+    .stage-chip { min-width: 72px; min-height: 68px; font-size: 26px; }
+  }
+
+  .canvas-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .target-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .target-title {
+    margin: 0;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .target-sub {
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    color: var(--quiet);
+  }
+
+  .board-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: min(680px, 100%);
+    margin: 0 auto;
+    border-radius: 18px;
+    border: 3px solid var(--border);
+    background: #FFFDF7;
+    box-shadow: inset 0 0 0 4px rgb(0 0 0 / .04);
+    overflow: hidden;
+    touch-action: none;
+  }
+  /* subtle grid lines inside writing board */
+  .board-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, transparent calc(50% - 1px), rgb(100 116 139 / .22) 50%, transparent calc(50% + 1px)),
+      linear-gradient(to bottom, transparent calc(50% - 1px), rgb(100 116 139 / .22) 50%, transparent calc(50% + 1px));
+    pointer-events: none;
+    z-index: 1;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  #guide-cv { z-index: 2; pointer-events: none; }
+  #draw-cv  { z-index: 3; cursor: crosshair; }
+
+  /* Controls */
+  .pen-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pens {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pen {
+    appearance: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 3px solid var(--border);
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--border);
+    transition: transform 100ms ease-out;
+  }
+  .pen.active {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--border);
+  }
+  .btn-big {
+    appearance: none;
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    border-radius: 14px;
+    min-height: 52px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 90ms ease-out;
+  }
+  .btn-big:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+  .btn-go { background: var(--green); color: #fff; }
+  .btn-gold { background: var(--gold); color: #1A1F2C; }
+  .btn-soft { background: var(--fill); color: var(--text); }
+  .btn-red { background: var(--red); color: #fff; }
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+  }
+
+  /* Side panel */
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mission-box {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mission-box h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .mission-box p {
+    margin: 0;
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .progress-track {
+    height: 16px;
+    background: rgb(0 0 0 / .12);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #F5B400, #3AA655);
+    transition: width 260ms ease-out;
+  }
+
+  .stroke-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stroke-pill {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-family: Pretendard, system-ui, sans-serif;
+    font-weight: 700;
+  }
+
+  /* Reward toast banner */
+  .reward-banner {
+    display: none;
+    background: linear-gradient(135deg, #FFF3B0 0%, #FFD60A 100%);
+    color: #1A1F2C;
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: var(--r);
+    padding: 16px;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .reward-banner.open {
+    display: flex;
+    animation: pop 240ms cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop {
+    from { transform: scale(.86); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .reward-icon { font-size: 52px; line-height: 1; }
+  .reward-stars { font-size: 28px; letter-spacing: 4px; }
+  .reward-title { font-size: 22px; margin: 0; }
+  .reward-msg {
+    margin: 0;
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Collection Dex */
+  .dex-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .dex-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .dex-item {
+    background: var(--fill);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .dex-item.owned {
+    background: var(--card);
+  }
+  .dex-item.rare.owned {
+    background: linear-gradient(180deg, #FFF7D1 0%, #FFE066 100%);
+    color: #1A1F2C;
+  }
+  .dex-emoji {
+    font-size: 38px;
+    line-height: 1.1;
+  }
+  .dex-item:not(.owned) .dex-emoji {
+    filter: grayscale(1) brightness(.35);
+    opacity: .55;
+  }
+  .dex-name { font-size: 14px; font-weight: 700; }
+  .dex-cnt {
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 700;
+  }
+  .dex-item.rare.owned .dex-cnt { color: #5C4300; }
+
+  /* Sound / Parent tab */
+  .parent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .parent-row + .parent-row {
+    border-top: 2px dashed rgb(100 116 139 / .25);
+  }
+  .hidden { display: none !important; }
+  .confirm-box {
+    display: none;
+    background: #FEE2E2;
+    color: #7F1D1D;
+    border: 3px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    gap: 10px;
+    flex-direction: column;
+    margin-top: 10px;
+  }
+  .confirm-box.open { display: flex; }
+  .confirm-box .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Header HUD -->
+  <header class="hud">
+    <div class="brand">
+      <span class="brand-badge">🧱</span>
+      <div>
+        <h1>블록 한글 모험</h1>
+        <p id="hud-sub">따라 쓰고 코인이랑 보물 블록을 모아봐!</p>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="pill">🪙 <strong id="st-coins">0</strong></span>
+      <span class="pill">⭐ <strong id="st-stars">0</strong></span>
+      <span class="pill">📦 <strong id="st-dex">0</strong>/108</span>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs" aria-label="메뉴">
+    <button type="button" class="tab active" data-tab="play">✏️ 쓰기 모험</button>
+    <button type="button" class="tab" data-tab="dex">📦 보물 도감</button>
+    <button type="button" class="tab" data-tab="parent">⚙️ 부모 설정</button>
+  </nav>
+
+  <!-- Reward popup banner (inline, never uses alert) -->
+  <div class="reward-banner" id="reward-banner" aria-live="polite">
+    <div class="reward-icon" id="rw-icon">🎁</div>
+    <div class="reward-stars" id="rw-stars">⭐⭐⭐</div>
+    <h2 class="reward-title" id="rw-title">와아! 대성공!</h2>
+    <p class="reward-msg" id="rw-msg">코인 +20 · 새 블록 획득!</p>
+    <button type="button" class="btn-big btn-go" id="rw-next" style="width:100%;max-width:300px">다음 글자 도전! ▶</button>
+  </div>
+
+  <!-- PLAY TAB -->
+  <div id="view-play">
+    <section class="card" style="margin-bottom:14px">
+      <div class="worlds" id="worlds"></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button type="button" class="btn-big btn-gold" id="btn-rand-word" style="min-height:44px;font-size:14px;flex:1">🎲 랜덤 낱말 도전!</button>
+        <button type="button" class="btn-big btn-soft" id="btn-rand-all" style="min-height:44px;font-size:14px;flex:1">🔀 전체 랜덤 뽑기</button>
+      </div>
+      <div class="stage-strip" id="stage-strip"></div>
+    </section>
+
+    <div class="play-grid">
+      <!-- Writing canvas card -->
+      <section class="card canvas-card">
+        <div class="target-bar">
+          <div>
+            <h2 class="target-title" id="target-title">가로선</h2>
+            <div class="target-sub" id="target-sub">왼쪽에서 오른쪽으로 쭉!</div>
+          </div>
+          <button type="button" class="btn-big btn-soft" id="btn-guide" style="min-height:44px;font-size:14px;padding:0 12px">가이드 켜짐</button>
+        </div>
+
+        <div class="board-wrap" id="board-wrap">
+          <canvas id="guide-cv"></canvas>
+          <canvas id="draw-cv"></canvas>
+        </div>
+
+        <div class="pen-row">
+          <div class="pens" aria-label="펜 색깔">
+            <button type="button" class="pen active" data-color="#1E293B" style="background:#1E293B" aria-label="옵시디언 검정"></button>
+            <button type="button" class="pen" data-color="#2563EB" style="background:#2563EB" aria-label="다이아 파랑"></button>
+            <button type="button" class="pen" data-color="#259E48" style="background:#259E48" aria-label="에메랄드 초록"></button>
+            <button type="button" class="pen" data-color="#E53935" style="background:#E53935" aria-label="파이어 빨강"></button>
+          </div>
+          <span class="target-sub" id="live-tip">애플펜슬이나 손가락으로 그려요!</span>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-big btn-soft" id="btn-clear">🧹 지우기</button>
+          <button type="button" class="btn-big btn-go" id="btn-check">✨ 다 썼어요!</button>
+        </div>
+      </section>
+
+      <!-- Side quest panel -->
+      <aside class="side">
+        <section class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="mission-box">
+            <h3>🎯 따라 쓰기 정확도</h3>
+            <div class="progress-track"><div class="progress-bar" id="acc-bar"></div></div>
+            <p id="acc-text">가이드 선 위를 잘 따라 그릴수록 <strong>별 3개 + 황금 보물</strong> 확률이 올라가요!</p>
+          </div>
+
+          <div class="mission-box">
+            <h3>📝 획순 힌트</h3>
+            <div class="stroke-list" id="stroke-list"></div>
+          </div>
+
+          <div class="mission-box">
+            <h3>🎁 다음 보물 상자</h3>
+            <p>별을 3개 받으면 <strong>다이아·황금 버섯·슈퍼 별</strong> 같은 희귀 아이템이 나와요! 지금까지 모은 코인: <strong id="side-coins">0</strong></p>
+            <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px">
+              <button type="button" class="btn-big btn-gold" id="btn-chest" style="font-size:15px">🪙 30코인 일반 상자 열기</button>
+              <button type="button" class="btn-big" id="btn-chest-epic" style="font-size:15px;background:#7C3AED;color:#fff">💎 80코인 전설 상자 (에픽↑ 확정)</button>
+            </div>
+            <p id="chest-msg" style="min-height:18px;font-weight:700"></p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- DEX TAB -->
+  <div id="view-dex" class="hidden">
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0;font-size:20px">📦 내 보물 도감 (<span id="dex-progress-txt">0/108</span>)</h2>
+        <span class="target-sub">잘 쓸수록 에픽·전설 보물이 모여요!</span>
+      </div>
+      <div class="progress-track" style="margin-bottom:12px"><div class="progress-bar" id="dex-progress-bar"></div></div>
+      <div class="stage-strip" id="dex-cats" style="margin-bottom:12px"></div>
+      <div class="dex-grid" id="dex-grid"></div>
+    </section>
+  </div>
+
+  <!-- PARENT TAB -->
+  <div id="view-parent" class="hidden">
+    <section class="card">
+      <h2 style="margin:0 0 8px;font-size:20px">⚙️ 부모 설정</h2>
+      <div class="parent-row">
+        <div>
+          <div style="font-size:16px">효과음 켜기</div>
+          <div class="target-sub">코인·클리어 멜로디 (아이패드 무음 해제 필요)</div>
+        </div>
+        <button type="button" class="btn-big btn-soft" id="btn-sfx" style="min-height:44px;font-size:14px">켜짐</button>
+      </div>
+      <div class="parent-row">
+        <div>
+          <div style="font-size:16px">가이드 선 굵기</div>
+          <div class="target-sub">손가락으로 쓸 땐 굵게, 애플펜슬은 보통 추천</div>
+        </div>
+        <button type="button" class="btn-big btn-soft" id="btn-brush" style="min-height:44px;font-size:14px">굵게</button>
+      </div>
+      <div class="parent-row">
+        <div>
+          <div style="font-size:16px">아이 기록 초기화</div>
+          <div class="target-sub">코인·별·보물 도감을 모두 처음부터 시작해요</div>
+        </div>
+        <button type="button" class="btn-big btn-red" id="btn-wipe-open" style="min-height:44px;font-size:14px">초기화</button>
+      </div>
+      <div class="confirm-box" id="confirm-wipe">
+        <div style="font-size:15px">정말 모은 코인·별·도감을 모두 지울까요?</div>
+        <div class="row">
+          <button type="button" class="btn-big btn-soft" id="btn-wipe-no" style="min-height:44px;font-size:15px">유지하기</button>
+          <button type="button" class="btn-big btn-red" id="btn-wipe-yes" style="min-height:44px;font-size:15px">모두 지우기</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var WORLDS = [
+  {
+    "id": "line",
+    "name": "선 긋기 초원",
+    "icon": "🟩",
+    "desc": "손 힘 기르기 (8)",
+    "items": [
+      {
+        "id": "l_h",
+        "glyph": "━",
+        "drawKind": "hline",
+        "name": "가로선",
+        "hint": "왼쪽→오른쪽 쭉!",
+        "steps": [
+          "1. 왼쪽 → 오른쪽"
+        ]
+      },
+      {
+        "id": "l_v",
+        "glyph": "┃",
+        "drawKind": "vline",
+        "name": "세로선",
+        "hint": "위→아래 쭉!",
+        "steps": [
+          "1. 위 → 아래"
+        ]
+      },
+      {
+        "id": "l_o",
+        "glyph": "○",
+        "drawKind": "circle",
+        "name": "동그라미",
+        "hint": "동글동글 코인!",
+        "steps": [
+          "1. 왼쪽으로 한 바퀴"
+        ]
+      },
+      {
+        "id": "l_sq",
+        "glyph": "□",
+        "drawKind": "square",
+        "name": "네모 블록",
+        "hint": "반듯한 블록!",
+        "steps": [
+          "1. 왼쪽·위·오른쪽·아래"
+        ]
+      },
+      {
+        "id": "l_tr",
+        "glyph": "△",
+        "drawKind": "tri",
+        "name": "세모 산",
+        "hint": "뾰족한 산!",
+        "steps": [
+          "1. 세 변을 이어요"
+        ]
+      },
+      {
+        "id": "l_z",
+        "glyph": "⚡",
+        "drawKind": "zigzag",
+        "name": "번개선",
+        "hint": "지그재그 점프!",
+        "steps": [
+          "1. 위→아래→옆→아래"
+        ]
+      },
+      {
+        "id": "l_d1",
+        "glyph": "／",
+        "drawKind": "slash",
+        "name": "빗금 1",
+        "hint": "오른쪽 위→왼쪽 아래",
+        "steps": [
+          "1. 비스듬히 쭉"
+        ]
+      },
+      {
+        "id": "l_d2",
+        "glyph": "＼",
+        "drawKind": "bslash",
+        "name": "빗금 2",
+        "hint": "왼쪽 위→오른쪽 아래",
+        "steps": [
+          "1. 반대쪽 비스듬히"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vowel",
+    "name": "모음 21자",
+    "icon": "⛏️",
+    "desc": "전체 모음 (21)",
+    "items": [
+      {
+        "id": "vv_ㅏ",
+        "glyph": "ㅏ",
+        "name": "ㅏ",
+        "hint": "모음 ㅏ 모양을 익혀요!",
+        "steps": [
+          "1. ㅏ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅑ",
+        "glyph": "ㅑ",
+        "name": "ㅑ",
+        "hint": "모음 ㅑ 모양을 익혀요!",
+        "steps": [
+          "1. ㅑ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅓ",
+        "glyph": "ㅓ",
+        "name": "ㅓ",
+        "hint": "모음 ㅓ 모양을 익혀요!",
+        "steps": [
+          "1. ㅓ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅕ",
+        "glyph": "ㅕ",
+        "name": "ㅕ",
+        "hint": "모음 ㅕ 모양을 익혀요!",
+        "steps": [
+          "1. ㅕ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅗ",
+        "glyph": "ㅗ",
+        "name": "ㅗ",
+        "hint": "모음 ㅗ 모양을 익혀요!",
+        "steps": [
+          "1. ㅗ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅛ",
+        "glyph": "ㅛ",
+        "name": "ㅛ",
+        "hint": "모음 ㅛ 모양을 익혀요!",
+        "steps": [
+          "1. ㅛ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅜ",
+        "glyph": "ㅜ",
+        "name": "ㅜ",
+        "hint": "모음 ㅜ 모양을 익혀요!",
+        "steps": [
+          "1. ㅜ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅠ",
+        "glyph": "ㅠ",
+        "name": "ㅠ",
+        "hint": "모음 ㅠ 모양을 익혀요!",
+        "steps": [
+          "1. ㅠ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅡ",
+        "glyph": "ㅡ",
+        "name": "ㅡ",
+        "hint": "모음 ㅡ 모양을 익혀요!",
+        "steps": [
+          "1. ㅡ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅣ",
+        "glyph": "ㅣ",
+        "name": "ㅣ",
+        "hint": "모음 ㅣ 모양을 익혀요!",
+        "steps": [
+          "1. ㅣ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅐ",
+        "glyph": "ㅐ",
+        "name": "ㅐ",
+        "hint": "모음 ㅐ 모양을 익혀요!",
+        "steps": [
+          "1. ㅐ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅒ",
+        "glyph": "ㅒ",
+        "name": "ㅒ",
+        "hint": "모음 ㅒ 모양을 익혀요!",
+        "steps": [
+          "1. ㅒ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅔ",
+        "glyph": "ㅔ",
+        "name": "ㅔ",
+        "hint": "모음 ㅔ 모양을 익혀요!",
+        "steps": [
+          "1. ㅔ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅖ",
+        "glyph": "ㅖ",
+        "name": "ㅖ",
+        "hint": "모음 ㅖ 모양을 익혀요!",
+        "steps": [
+          "1. ㅖ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅘ",
+        "glyph": "ㅘ",
+        "name": "ㅘ",
+        "hint": "모음 ㅘ 모양을 익혀요!",
+        "steps": [
+          "1. ㅘ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅙ",
+        "glyph": "ㅙ",
+        "name": "ㅙ",
+        "hint": "모음 ㅙ 모양을 익혀요!",
+        "steps": [
+          "1. ㅙ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅚ",
+        "glyph": "ㅚ",
+        "name": "ㅚ",
+        "hint": "모음 ㅚ 모양을 익혀요!",
+        "steps": [
+          "1. ㅚ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅝ",
+        "glyph": "ㅝ",
+        "name": "ㅝ",
+        "hint": "모음 ㅝ 모양을 익혀요!",
+        "steps": [
+          "1. ㅝ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅞ",
+        "glyph": "ㅞ",
+        "name": "ㅞ",
+        "hint": "모음 ㅞ 모양을 익혀요!",
+        "steps": [
+          "1. ㅞ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅟ",
+        "glyph": "ㅟ",
+        "name": "ㅟ",
+        "hint": "모음 ㅟ 모양을 익혀요!",
+        "steps": [
+          "1. ㅟ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "vv_ㅢ",
+        "glyph": "ㅢ",
+        "name": "ㅢ",
+        "hint": "모음 ㅢ 모양을 익혀요!",
+        "steps": [
+          "1. ㅢ 소리 내며 쓰기"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cons",
+    "name": "자음 19자",
+    "icon": "🏰",
+    "desc": "전체 자음 (19)",
+    "items": [
+      {
+        "id": "cc_ㄱ",
+        "glyph": "ㄱ",
+        "name": "ㄱ",
+        "hint": "자음 ㄱ 모양을 익혀요!",
+        "steps": [
+          "1. ㄱ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㄴ",
+        "glyph": "ㄴ",
+        "name": "ㄴ",
+        "hint": "자음 ㄴ 모양을 익혀요!",
+        "steps": [
+          "1. ㄴ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㄷ",
+        "glyph": "ㄷ",
+        "name": "ㄷ",
+        "hint": "자음 ㄷ 모양을 익혀요!",
+        "steps": [
+          "1. ㄷ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㄹ",
+        "glyph": "ㄹ",
+        "name": "ㄹ",
+        "hint": "자음 ㄹ 모양을 익혀요!",
+        "steps": [
+          "1. ㄹ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅁ",
+        "glyph": "ㅁ",
+        "name": "ㅁ",
+        "hint": "자음 ㅁ 모양을 익혀요!",
+        "steps": [
+          "1. ㅁ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅂ",
+        "glyph": "ㅂ",
+        "name": "ㅂ",
+        "hint": "자음 ㅂ 모양을 익혀요!",
+        "steps": [
+          "1. ㅂ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅅ",
+        "glyph": "ㅅ",
+        "name": "ㅅ",
+        "hint": "자음 ㅅ 모양을 익혀요!",
+        "steps": [
+          "1. ㅅ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅇ",
+        "glyph": "ㅇ",
+        "name": "ㅇ",
+        "hint": "자음 ㅇ 모양을 익혀요!",
+        "steps": [
+          "1. ㅇ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅈ",
+        "glyph": "ㅈ",
+        "name": "ㅈ",
+        "hint": "자음 ㅈ 모양을 익혀요!",
+        "steps": [
+          "1. ㅈ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅊ",
+        "glyph": "ㅊ",
+        "name": "ㅊ",
+        "hint": "자음 ㅊ 모양을 익혀요!",
+        "steps": [
+          "1. ㅊ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅋ",
+        "glyph": "ㅋ",
+        "name": "ㅋ",
+        "hint": "자음 ㅋ 모양을 익혀요!",
+        "steps": [
+          "1. ㅋ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅌ",
+        "glyph": "ㅌ",
+        "name": "ㅌ",
+        "hint": "자음 ㅌ 모양을 익혀요!",
+        "steps": [
+          "1. ㅌ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅍ",
+        "glyph": "ㅍ",
+        "name": "ㅍ",
+        "hint": "자음 ㅍ 모양을 익혀요!",
+        "steps": [
+          "1. ㅍ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅎ",
+        "glyph": "ㅎ",
+        "name": "ㅎ",
+        "hint": "자음 ㅎ 모양을 익혀요!",
+        "steps": [
+          "1. ㅎ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㄲ",
+        "glyph": "ㄲ",
+        "name": "ㄲ",
+        "hint": "자음 ㄲ 모양을 익혀요!",
+        "steps": [
+          "1. ㄲ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㄸ",
+        "glyph": "ㄸ",
+        "name": "ㄸ",
+        "hint": "자음 ㄸ 모양을 익혀요!",
+        "steps": [
+          "1. ㄸ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅃ",
+        "glyph": "ㅃ",
+        "name": "ㅃ",
+        "hint": "자음 ㅃ 모양을 익혀요!",
+        "steps": [
+          "1. ㅃ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅆ",
+        "glyph": "ㅆ",
+        "name": "ㅆ",
+        "hint": "자음 ㅆ 모양을 익혀요!",
+        "steps": [
+          "1. ㅆ 소리 내며 쓰기"
+        ]
+      },
+      {
+        "id": "cc_ㅉ",
+        "glyph": "ㅉ",
+        "name": "ㅉ",
+        "hint": "자음 ㅉ 모양을 익혀요!",
+        "steps": [
+          "1. ㅉ 소리 내며 쓰기"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "syl140",
+    "name": "기본 음절표",
+    "icon": "📖",
+    "desc": "가~히 전체 (140)",
+    "items": [
+      {
+        "id": "b140_ㄱ_ㅏ",
+        "glyph": "가",
+        "name": "가 (ㄱ+ㅏ)",
+        "hint": "ㄱ와 ㅏ가 만나 가!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅏ",
+        "glyph": "나",
+        "name": "나 (ㄴ+ㅏ)",
+        "hint": "ㄴ와 ㅏ가 만나 나!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅏ",
+        "glyph": "다",
+        "name": "다 (ㄷ+ㅏ)",
+        "hint": "ㄷ와 ㅏ가 만나 다!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅏ",
+        "glyph": "라",
+        "name": "라 (ㄹ+ㅏ)",
+        "hint": "ㄹ와 ㅏ가 만나 라!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅏ",
+        "glyph": "마",
+        "name": "마 (ㅁ+ㅏ)",
+        "hint": "ㅁ와 ㅏ가 만나 마!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅏ",
+        "glyph": "바",
+        "name": "바 (ㅂ+ㅏ)",
+        "hint": "ㅂ와 ㅏ가 만나 바!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅏ",
+        "glyph": "사",
+        "name": "사 (ㅅ+ㅏ)",
+        "hint": "ㅅ와 ㅏ가 만나 사!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅏ",
+        "glyph": "아",
+        "name": "아 (ㅇ+ㅏ)",
+        "hint": "ㅇ와 ㅏ가 만나 아!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅏ",
+        "glyph": "자",
+        "name": "자 (ㅈ+ㅏ)",
+        "hint": "ㅈ와 ㅏ가 만나 자!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅏ",
+        "glyph": "차",
+        "name": "차 (ㅊ+ㅏ)",
+        "hint": "ㅊ와 ㅏ가 만나 차!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅏ",
+        "glyph": "카",
+        "name": "카 (ㅋ+ㅏ)",
+        "hint": "ㅋ와 ㅏ가 만나 카!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅏ",
+        "glyph": "타",
+        "name": "타 (ㅌ+ㅏ)",
+        "hint": "ㅌ와 ㅏ가 만나 타!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅏ",
+        "glyph": "파",
+        "name": "파 (ㅍ+ㅏ)",
+        "hint": "ㅍ와 ㅏ가 만나 파!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅏ",
+        "glyph": "하",
+        "name": "하 (ㅎ+ㅏ)",
+        "hint": "ㅎ와 ㅏ가 만나 하!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅑ",
+        "glyph": "갸",
+        "name": "갸 (ㄱ+ㅑ)",
+        "hint": "ㄱ와 ㅑ가 만나 갸!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅑ",
+        "glyph": "냐",
+        "name": "냐 (ㄴ+ㅑ)",
+        "hint": "ㄴ와 ㅑ가 만나 냐!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅑ",
+        "glyph": "댜",
+        "name": "댜 (ㄷ+ㅑ)",
+        "hint": "ㄷ와 ㅑ가 만나 댜!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅑ",
+        "glyph": "랴",
+        "name": "랴 (ㄹ+ㅑ)",
+        "hint": "ㄹ와 ㅑ가 만나 랴!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅑ",
+        "glyph": "먀",
+        "name": "먀 (ㅁ+ㅑ)",
+        "hint": "ㅁ와 ㅑ가 만나 먀!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅑ",
+        "glyph": "뱌",
+        "name": "뱌 (ㅂ+ㅑ)",
+        "hint": "ㅂ와 ㅑ가 만나 뱌!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅑ",
+        "glyph": "샤",
+        "name": "샤 (ㅅ+ㅑ)",
+        "hint": "ㅅ와 ㅑ가 만나 샤!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅑ",
+        "glyph": "야",
+        "name": "야 (ㅇ+ㅑ)",
+        "hint": "ㅇ와 ㅑ가 만나 야!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅑ",
+        "glyph": "쟈",
+        "name": "쟈 (ㅈ+ㅑ)",
+        "hint": "ㅈ와 ㅑ가 만나 쟈!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅑ",
+        "glyph": "챠",
+        "name": "챠 (ㅊ+ㅑ)",
+        "hint": "ㅊ와 ㅑ가 만나 챠!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅑ",
+        "glyph": "캬",
+        "name": "캬 (ㅋ+ㅑ)",
+        "hint": "ㅋ와 ㅑ가 만나 캬!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅑ",
+        "glyph": "탸",
+        "name": "탸 (ㅌ+ㅑ)",
+        "hint": "ㅌ와 ㅑ가 만나 탸!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅑ",
+        "glyph": "퍄",
+        "name": "퍄 (ㅍ+ㅑ)",
+        "hint": "ㅍ와 ㅑ가 만나 퍄!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅑ",
+        "glyph": "햐",
+        "name": "햐 (ㅎ+ㅑ)",
+        "hint": "ㅎ와 ㅑ가 만나 햐!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅑ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅓ",
+        "glyph": "거",
+        "name": "거 (ㄱ+ㅓ)",
+        "hint": "ㄱ와 ㅓ가 만나 거!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅓ",
+        "glyph": "너",
+        "name": "너 (ㄴ+ㅓ)",
+        "hint": "ㄴ와 ㅓ가 만나 너!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅓ",
+        "glyph": "더",
+        "name": "더 (ㄷ+ㅓ)",
+        "hint": "ㄷ와 ㅓ가 만나 더!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅓ",
+        "glyph": "러",
+        "name": "러 (ㄹ+ㅓ)",
+        "hint": "ㄹ와 ㅓ가 만나 러!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅓ",
+        "glyph": "머",
+        "name": "머 (ㅁ+ㅓ)",
+        "hint": "ㅁ와 ㅓ가 만나 머!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅓ",
+        "glyph": "버",
+        "name": "버 (ㅂ+ㅓ)",
+        "hint": "ㅂ와 ㅓ가 만나 버!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅓ",
+        "glyph": "서",
+        "name": "서 (ㅅ+ㅓ)",
+        "hint": "ㅅ와 ㅓ가 만나 서!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅓ",
+        "glyph": "어",
+        "name": "어 (ㅇ+ㅓ)",
+        "hint": "ㅇ와 ㅓ가 만나 어!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅓ",
+        "glyph": "저",
+        "name": "저 (ㅈ+ㅓ)",
+        "hint": "ㅈ와 ㅓ가 만나 저!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅓ",
+        "glyph": "처",
+        "name": "처 (ㅊ+ㅓ)",
+        "hint": "ㅊ와 ㅓ가 만나 처!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅓ",
+        "glyph": "커",
+        "name": "커 (ㅋ+ㅓ)",
+        "hint": "ㅋ와 ㅓ가 만나 커!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅓ",
+        "glyph": "터",
+        "name": "터 (ㅌ+ㅓ)",
+        "hint": "ㅌ와 ㅓ가 만나 터!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅓ",
+        "glyph": "퍼",
+        "name": "퍼 (ㅍ+ㅓ)",
+        "hint": "ㅍ와 ㅓ가 만나 퍼!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅓ",
+        "glyph": "허",
+        "name": "허 (ㅎ+ㅓ)",
+        "hint": "ㅎ와 ㅓ가 만나 허!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅕ",
+        "glyph": "겨",
+        "name": "겨 (ㄱ+ㅕ)",
+        "hint": "ㄱ와 ㅕ가 만나 겨!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅕ",
+        "glyph": "녀",
+        "name": "녀 (ㄴ+ㅕ)",
+        "hint": "ㄴ와 ㅕ가 만나 녀!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅕ",
+        "glyph": "뎌",
+        "name": "뎌 (ㄷ+ㅕ)",
+        "hint": "ㄷ와 ㅕ가 만나 뎌!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅕ",
+        "glyph": "려",
+        "name": "려 (ㄹ+ㅕ)",
+        "hint": "ㄹ와 ㅕ가 만나 려!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅕ",
+        "glyph": "며",
+        "name": "며 (ㅁ+ㅕ)",
+        "hint": "ㅁ와 ㅕ가 만나 며!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅕ",
+        "glyph": "벼",
+        "name": "벼 (ㅂ+ㅕ)",
+        "hint": "ㅂ와 ㅕ가 만나 벼!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅕ",
+        "glyph": "셔",
+        "name": "셔 (ㅅ+ㅕ)",
+        "hint": "ㅅ와 ㅕ가 만나 셔!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅕ",
+        "glyph": "여",
+        "name": "여 (ㅇ+ㅕ)",
+        "hint": "ㅇ와 ㅕ가 만나 여!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅕ",
+        "glyph": "져",
+        "name": "져 (ㅈ+ㅕ)",
+        "hint": "ㅈ와 ㅕ가 만나 져!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅕ",
+        "glyph": "쳐",
+        "name": "쳐 (ㅊ+ㅕ)",
+        "hint": "ㅊ와 ㅕ가 만나 쳐!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅕ",
+        "glyph": "켜",
+        "name": "켜 (ㅋ+ㅕ)",
+        "hint": "ㅋ와 ㅕ가 만나 켜!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅕ",
+        "glyph": "텨",
+        "name": "텨 (ㅌ+ㅕ)",
+        "hint": "ㅌ와 ㅕ가 만나 텨!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅕ",
+        "glyph": "펴",
+        "name": "펴 (ㅍ+ㅕ)",
+        "hint": "ㅍ와 ㅕ가 만나 펴!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅕ",
+        "glyph": "혀",
+        "name": "혀 (ㅎ+ㅕ)",
+        "hint": "ㅎ와 ㅕ가 만나 혀!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅕ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅗ",
+        "glyph": "고",
+        "name": "고 (ㄱ+ㅗ)",
+        "hint": "ㄱ와 ㅗ가 만나 고!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅗ",
+        "glyph": "노",
+        "name": "노 (ㄴ+ㅗ)",
+        "hint": "ㄴ와 ㅗ가 만나 노!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅗ",
+        "glyph": "도",
+        "name": "도 (ㄷ+ㅗ)",
+        "hint": "ㄷ와 ㅗ가 만나 도!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅗ",
+        "glyph": "로",
+        "name": "로 (ㄹ+ㅗ)",
+        "hint": "ㄹ와 ㅗ가 만나 로!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅗ",
+        "glyph": "모",
+        "name": "모 (ㅁ+ㅗ)",
+        "hint": "ㅁ와 ㅗ가 만나 모!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅗ",
+        "glyph": "보",
+        "name": "보 (ㅂ+ㅗ)",
+        "hint": "ㅂ와 ㅗ가 만나 보!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅗ",
+        "glyph": "소",
+        "name": "소 (ㅅ+ㅗ)",
+        "hint": "ㅅ와 ㅗ가 만나 소!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅗ",
+        "glyph": "오",
+        "name": "오 (ㅇ+ㅗ)",
+        "hint": "ㅇ와 ㅗ가 만나 오!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅗ",
+        "glyph": "조",
+        "name": "조 (ㅈ+ㅗ)",
+        "hint": "ㅈ와 ㅗ가 만나 조!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅗ",
+        "glyph": "초",
+        "name": "초 (ㅊ+ㅗ)",
+        "hint": "ㅊ와 ㅗ가 만나 초!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅗ",
+        "glyph": "코",
+        "name": "코 (ㅋ+ㅗ)",
+        "hint": "ㅋ와 ㅗ가 만나 코!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅗ",
+        "glyph": "토",
+        "name": "토 (ㅌ+ㅗ)",
+        "hint": "ㅌ와 ㅗ가 만나 토!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅗ",
+        "glyph": "포",
+        "name": "포 (ㅍ+ㅗ)",
+        "hint": "ㅍ와 ㅗ가 만나 포!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅗ",
+        "glyph": "호",
+        "name": "호 (ㅎ+ㅗ)",
+        "hint": "ㅎ와 ㅗ가 만나 호!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅛ",
+        "glyph": "교",
+        "name": "교 (ㄱ+ㅛ)",
+        "hint": "ㄱ와 ㅛ가 만나 교!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅛ",
+        "glyph": "뇨",
+        "name": "뇨 (ㄴ+ㅛ)",
+        "hint": "ㄴ와 ㅛ가 만나 뇨!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅛ",
+        "glyph": "됴",
+        "name": "됴 (ㄷ+ㅛ)",
+        "hint": "ㄷ와 ㅛ가 만나 됴!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅛ",
+        "glyph": "료",
+        "name": "료 (ㄹ+ㅛ)",
+        "hint": "ㄹ와 ㅛ가 만나 료!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅛ",
+        "glyph": "묘",
+        "name": "묘 (ㅁ+ㅛ)",
+        "hint": "ㅁ와 ㅛ가 만나 묘!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅛ",
+        "glyph": "뵤",
+        "name": "뵤 (ㅂ+ㅛ)",
+        "hint": "ㅂ와 ㅛ가 만나 뵤!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅛ",
+        "glyph": "쇼",
+        "name": "쇼 (ㅅ+ㅛ)",
+        "hint": "ㅅ와 ㅛ가 만나 쇼!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅛ",
+        "glyph": "요",
+        "name": "요 (ㅇ+ㅛ)",
+        "hint": "ㅇ와 ㅛ가 만나 요!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅛ",
+        "glyph": "죠",
+        "name": "죠 (ㅈ+ㅛ)",
+        "hint": "ㅈ와 ㅛ가 만나 죠!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅛ",
+        "glyph": "쵸",
+        "name": "쵸 (ㅊ+ㅛ)",
+        "hint": "ㅊ와 ㅛ가 만나 쵸!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅛ",
+        "glyph": "쿄",
+        "name": "쿄 (ㅋ+ㅛ)",
+        "hint": "ㅋ와 ㅛ가 만나 쿄!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅛ",
+        "glyph": "툐",
+        "name": "툐 (ㅌ+ㅛ)",
+        "hint": "ㅌ와 ㅛ가 만나 툐!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅛ",
+        "glyph": "표",
+        "name": "표 (ㅍ+ㅛ)",
+        "hint": "ㅍ와 ㅛ가 만나 표!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅛ",
+        "glyph": "효",
+        "name": "효 (ㅎ+ㅛ)",
+        "hint": "ㅎ와 ㅛ가 만나 효!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅛ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅜ",
+        "glyph": "구",
+        "name": "구 (ㄱ+ㅜ)",
+        "hint": "ㄱ와 ㅜ가 만나 구!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅜ",
+        "glyph": "누",
+        "name": "누 (ㄴ+ㅜ)",
+        "hint": "ㄴ와 ㅜ가 만나 누!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅜ",
+        "glyph": "두",
+        "name": "두 (ㄷ+ㅜ)",
+        "hint": "ㄷ와 ㅜ가 만나 두!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅜ",
+        "glyph": "루",
+        "name": "루 (ㄹ+ㅜ)",
+        "hint": "ㄹ와 ㅜ가 만나 루!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅜ",
+        "glyph": "무",
+        "name": "무 (ㅁ+ㅜ)",
+        "hint": "ㅁ와 ㅜ가 만나 무!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅜ",
+        "glyph": "부",
+        "name": "부 (ㅂ+ㅜ)",
+        "hint": "ㅂ와 ㅜ가 만나 부!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅜ",
+        "glyph": "수",
+        "name": "수 (ㅅ+ㅜ)",
+        "hint": "ㅅ와 ㅜ가 만나 수!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅜ",
+        "glyph": "우",
+        "name": "우 (ㅇ+ㅜ)",
+        "hint": "ㅇ와 ㅜ가 만나 우!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅜ",
+        "glyph": "주",
+        "name": "주 (ㅈ+ㅜ)",
+        "hint": "ㅈ와 ㅜ가 만나 주!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅜ",
+        "glyph": "추",
+        "name": "추 (ㅊ+ㅜ)",
+        "hint": "ㅊ와 ㅜ가 만나 추!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅜ",
+        "glyph": "쿠",
+        "name": "쿠 (ㅋ+ㅜ)",
+        "hint": "ㅋ와 ㅜ가 만나 쿠!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅜ",
+        "glyph": "투",
+        "name": "투 (ㅌ+ㅜ)",
+        "hint": "ㅌ와 ㅜ가 만나 투!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅜ",
+        "glyph": "푸",
+        "name": "푸 (ㅍ+ㅜ)",
+        "hint": "ㅍ와 ㅜ가 만나 푸!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅜ",
+        "glyph": "후",
+        "name": "후 (ㅎ+ㅜ)",
+        "hint": "ㅎ와 ㅜ가 만나 후!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅠ",
+        "glyph": "규",
+        "name": "규 (ㄱ+ㅠ)",
+        "hint": "ㄱ와 ㅠ가 만나 규!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅠ",
+        "glyph": "뉴",
+        "name": "뉴 (ㄴ+ㅠ)",
+        "hint": "ㄴ와 ㅠ가 만나 뉴!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅠ",
+        "glyph": "듀",
+        "name": "듀 (ㄷ+ㅠ)",
+        "hint": "ㄷ와 ㅠ가 만나 듀!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅠ",
+        "glyph": "류",
+        "name": "류 (ㄹ+ㅠ)",
+        "hint": "ㄹ와 ㅠ가 만나 류!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅠ",
+        "glyph": "뮤",
+        "name": "뮤 (ㅁ+ㅠ)",
+        "hint": "ㅁ와 ㅠ가 만나 뮤!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅠ",
+        "glyph": "뷰",
+        "name": "뷰 (ㅂ+ㅠ)",
+        "hint": "ㅂ와 ㅠ가 만나 뷰!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅠ",
+        "glyph": "슈",
+        "name": "슈 (ㅅ+ㅠ)",
+        "hint": "ㅅ와 ㅠ가 만나 슈!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅠ",
+        "glyph": "유",
+        "name": "유 (ㅇ+ㅠ)",
+        "hint": "ㅇ와 ㅠ가 만나 유!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅠ",
+        "glyph": "쥬",
+        "name": "쥬 (ㅈ+ㅠ)",
+        "hint": "ㅈ와 ㅠ가 만나 쥬!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅠ",
+        "glyph": "츄",
+        "name": "츄 (ㅊ+ㅠ)",
+        "hint": "ㅊ와 ㅠ가 만나 츄!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅠ",
+        "glyph": "큐",
+        "name": "큐 (ㅋ+ㅠ)",
+        "hint": "ㅋ와 ㅠ가 만나 큐!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅠ",
+        "glyph": "튜",
+        "name": "튜 (ㅌ+ㅠ)",
+        "hint": "ㅌ와 ㅠ가 만나 튜!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅠ",
+        "glyph": "퓨",
+        "name": "퓨 (ㅍ+ㅠ)",
+        "hint": "ㅍ와 ㅠ가 만나 퓨!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅠ",
+        "glyph": "휴",
+        "name": "휴 (ㅎ+ㅠ)",
+        "hint": "ㅎ와 ㅠ가 만나 휴!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅠ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅡ",
+        "glyph": "그",
+        "name": "그 (ㄱ+ㅡ)",
+        "hint": "ㄱ와 ㅡ가 만나 그!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅡ",
+        "glyph": "느",
+        "name": "느 (ㄴ+ㅡ)",
+        "hint": "ㄴ와 ㅡ가 만나 느!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅡ",
+        "glyph": "드",
+        "name": "드 (ㄷ+ㅡ)",
+        "hint": "ㄷ와 ㅡ가 만나 드!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅡ",
+        "glyph": "르",
+        "name": "르 (ㄹ+ㅡ)",
+        "hint": "ㄹ와 ㅡ가 만나 르!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅡ",
+        "glyph": "므",
+        "name": "므 (ㅁ+ㅡ)",
+        "hint": "ㅁ와 ㅡ가 만나 므!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅡ",
+        "glyph": "브",
+        "name": "브 (ㅂ+ㅡ)",
+        "hint": "ㅂ와 ㅡ가 만나 브!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅡ",
+        "glyph": "스",
+        "name": "스 (ㅅ+ㅡ)",
+        "hint": "ㅅ와 ㅡ가 만나 스!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅡ",
+        "glyph": "으",
+        "name": "으 (ㅇ+ㅡ)",
+        "hint": "ㅇ와 ㅡ가 만나 으!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅡ",
+        "glyph": "즈",
+        "name": "즈 (ㅈ+ㅡ)",
+        "hint": "ㅈ와 ㅡ가 만나 즈!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅡ",
+        "glyph": "츠",
+        "name": "츠 (ㅊ+ㅡ)",
+        "hint": "ㅊ와 ㅡ가 만나 츠!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅡ",
+        "glyph": "크",
+        "name": "크 (ㅋ+ㅡ)",
+        "hint": "ㅋ와 ㅡ가 만나 크!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅡ",
+        "glyph": "트",
+        "name": "트 (ㅌ+ㅡ)",
+        "hint": "ㅌ와 ㅡ가 만나 트!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅡ",
+        "glyph": "프",
+        "name": "프 (ㅍ+ㅡ)",
+        "hint": "ㅍ와 ㅡ가 만나 프!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅡ",
+        "glyph": "흐",
+        "name": "흐 (ㅎ+ㅡ)",
+        "hint": "ㅎ와 ㅡ가 만나 흐!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄱ_ㅣ",
+        "glyph": "기",
+        "name": "기 (ㄱ+ㅣ)",
+        "hint": "ㄱ와 ㅣ가 만나 기!",
+        "steps": [
+          "1. ㄱ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄴ_ㅣ",
+        "glyph": "니",
+        "name": "니 (ㄴ+ㅣ)",
+        "hint": "ㄴ와 ㅣ가 만나 니!",
+        "steps": [
+          "1. ㄴ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄷ_ㅣ",
+        "glyph": "디",
+        "name": "디 (ㄷ+ㅣ)",
+        "hint": "ㄷ와 ㅣ가 만나 디!",
+        "steps": [
+          "1. ㄷ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㄹ_ㅣ",
+        "glyph": "리",
+        "name": "리 (ㄹ+ㅣ)",
+        "hint": "ㄹ와 ㅣ가 만나 리!",
+        "steps": [
+          "1. ㄹ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅁ_ㅣ",
+        "glyph": "미",
+        "name": "미 (ㅁ+ㅣ)",
+        "hint": "ㅁ와 ㅣ가 만나 미!",
+        "steps": [
+          "1. ㅁ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅂ_ㅣ",
+        "glyph": "비",
+        "name": "비 (ㅂ+ㅣ)",
+        "hint": "ㅂ와 ㅣ가 만나 비!",
+        "steps": [
+          "1. ㅂ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅅ_ㅣ",
+        "glyph": "시",
+        "name": "시 (ㅅ+ㅣ)",
+        "hint": "ㅅ와 ㅣ가 만나 시!",
+        "steps": [
+          "1. ㅅ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅇ_ㅣ",
+        "glyph": "이",
+        "name": "이 (ㅇ+ㅣ)",
+        "hint": "ㅇ와 ㅣ가 만나 이!",
+        "steps": [
+          "1. ㅇ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅈ_ㅣ",
+        "glyph": "지",
+        "name": "지 (ㅈ+ㅣ)",
+        "hint": "ㅈ와 ㅣ가 만나 지!",
+        "steps": [
+          "1. ㅈ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅊ_ㅣ",
+        "glyph": "치",
+        "name": "치 (ㅊ+ㅣ)",
+        "hint": "ㅊ와 ㅣ가 만나 치!",
+        "steps": [
+          "1. ㅊ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅋ_ㅣ",
+        "glyph": "키",
+        "name": "키 (ㅋ+ㅣ)",
+        "hint": "ㅋ와 ㅣ가 만나 키!",
+        "steps": [
+          "1. ㅋ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅌ_ㅣ",
+        "glyph": "티",
+        "name": "티 (ㅌ+ㅣ)",
+        "hint": "ㅌ와 ㅣ가 만나 티!",
+        "steps": [
+          "1. ㅌ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅍ_ㅣ",
+        "glyph": "피",
+        "name": "피 (ㅍ+ㅣ)",
+        "hint": "ㅍ와 ㅣ가 만나 피!",
+        "steps": [
+          "1. ㅍ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "b140_ㅎ_ㅣ",
+        "glyph": "히",
+        "name": "히 (ㅎ+ㅣ)",
+        "hint": "ㅎ와 ㅣ가 만나 히!",
+        "steps": [
+          "1. ㅎ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dbl30",
+    "name": "쌍자음 음절",
+    "icon": "⚡",
+    "desc": "까~찌 (30)",
+    "items": [
+      {
+        "id": "d30_ㄲ_ㅏ",
+        "glyph": "까",
+        "name": "까 (ㄲ+ㅏ)",
+        "hint": "쌍자음 ㄲ + ㅏ = 까!",
+        "steps": [
+          "1. ㄲ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄲ_ㅓ",
+        "glyph": "꺼",
+        "name": "꺼 (ㄲ+ㅓ)",
+        "hint": "쌍자음 ㄲ + ㅓ = 꺼!",
+        "steps": [
+          "1. ㄲ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄲ_ㅗ",
+        "glyph": "꼬",
+        "name": "꼬 (ㄲ+ㅗ)",
+        "hint": "쌍자음 ㄲ + ㅗ = 꼬!",
+        "steps": [
+          "1. ㄲ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄲ_ㅜ",
+        "glyph": "꾸",
+        "name": "꾸 (ㄲ+ㅜ)",
+        "hint": "쌍자음 ㄲ + ㅜ = 꾸!",
+        "steps": [
+          "1. ㄲ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄲ_ㅡ",
+        "glyph": "끄",
+        "name": "끄 (ㄲ+ㅡ)",
+        "hint": "쌍자음 ㄲ + ㅡ = 끄!",
+        "steps": [
+          "1. ㄲ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄲ_ㅣ",
+        "glyph": "끼",
+        "name": "끼 (ㄲ+ㅣ)",
+        "hint": "쌍자음 ㄲ + ㅣ = 끼!",
+        "steps": [
+          "1. ㄲ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄸ_ㅏ",
+        "glyph": "따",
+        "name": "따 (ㄸ+ㅏ)",
+        "hint": "쌍자음 ㄸ + ㅏ = 따!",
+        "steps": [
+          "1. ㄸ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄸ_ㅓ",
+        "glyph": "떠",
+        "name": "떠 (ㄸ+ㅓ)",
+        "hint": "쌍자음 ㄸ + ㅓ = 떠!",
+        "steps": [
+          "1. ㄸ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄸ_ㅗ",
+        "glyph": "또",
+        "name": "또 (ㄸ+ㅗ)",
+        "hint": "쌍자음 ㄸ + ㅗ = 또!",
+        "steps": [
+          "1. ㄸ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄸ_ㅜ",
+        "glyph": "뚜",
+        "name": "뚜 (ㄸ+ㅜ)",
+        "hint": "쌍자음 ㄸ + ㅜ = 뚜!",
+        "steps": [
+          "1. ㄸ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄸ_ㅡ",
+        "glyph": "뜨",
+        "name": "뜨 (ㄸ+ㅡ)",
+        "hint": "쌍자음 ㄸ + ㅡ = 뜨!",
+        "steps": [
+          "1. ㄸ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㄸ_ㅣ",
+        "glyph": "띠",
+        "name": "띠 (ㄸ+ㅣ)",
+        "hint": "쌍자음 ㄸ + ㅣ = 띠!",
+        "steps": [
+          "1. ㄸ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅃ_ㅏ",
+        "glyph": "빠",
+        "name": "빠 (ㅃ+ㅏ)",
+        "hint": "쌍자음 ㅃ + ㅏ = 빠!",
+        "steps": [
+          "1. ㅃ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅃ_ㅓ",
+        "glyph": "뻐",
+        "name": "뻐 (ㅃ+ㅓ)",
+        "hint": "쌍자음 ㅃ + ㅓ = 뻐!",
+        "steps": [
+          "1. ㅃ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅃ_ㅗ",
+        "glyph": "뽀",
+        "name": "뽀 (ㅃ+ㅗ)",
+        "hint": "쌍자음 ㅃ + ㅗ = 뽀!",
+        "steps": [
+          "1. ㅃ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅃ_ㅜ",
+        "glyph": "뿌",
+        "name": "뿌 (ㅃ+ㅜ)",
+        "hint": "쌍자음 ㅃ + ㅜ = 뿌!",
+        "steps": [
+          "1. ㅃ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅃ_ㅡ",
+        "glyph": "쁘",
+        "name": "쁘 (ㅃ+ㅡ)",
+        "hint": "쌍자음 ㅃ + ㅡ = 쁘!",
+        "steps": [
+          "1. ㅃ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅃ_ㅣ",
+        "glyph": "삐",
+        "name": "삐 (ㅃ+ㅣ)",
+        "hint": "쌍자음 ㅃ + ㅣ = 삐!",
+        "steps": [
+          "1. ㅃ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅆ_ㅏ",
+        "glyph": "싸",
+        "name": "싸 (ㅆ+ㅏ)",
+        "hint": "쌍자음 ㅆ + ㅏ = 싸!",
+        "steps": [
+          "1. ㅆ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅆ_ㅓ",
+        "glyph": "써",
+        "name": "써 (ㅆ+ㅓ)",
+        "hint": "쌍자음 ㅆ + ㅓ = 써!",
+        "steps": [
+          "1. ㅆ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅆ_ㅗ",
+        "glyph": "쏘",
+        "name": "쏘 (ㅆ+ㅗ)",
+        "hint": "쌍자음 ㅆ + ㅗ = 쏘!",
+        "steps": [
+          "1. ㅆ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅆ_ㅜ",
+        "glyph": "쑤",
+        "name": "쑤 (ㅆ+ㅜ)",
+        "hint": "쌍자음 ㅆ + ㅜ = 쑤!",
+        "steps": [
+          "1. ㅆ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅆ_ㅡ",
+        "glyph": "쓰",
+        "name": "쓰 (ㅆ+ㅡ)",
+        "hint": "쌍자음 ㅆ + ㅡ = 쓰!",
+        "steps": [
+          "1. ㅆ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅆ_ㅣ",
+        "glyph": "씨",
+        "name": "씨 (ㅆ+ㅣ)",
+        "hint": "쌍자음 ㅆ + ㅣ = 씨!",
+        "steps": [
+          "1. ㅆ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅉ_ㅏ",
+        "glyph": "짜",
+        "name": "짜 (ㅉ+ㅏ)",
+        "hint": "쌍자음 ㅉ + ㅏ = 짜!",
+        "steps": [
+          "1. ㅉ 쓰기",
+          "2. ㅏ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅉ_ㅓ",
+        "glyph": "쩌",
+        "name": "쩌 (ㅉ+ㅓ)",
+        "hint": "쌍자음 ㅉ + ㅓ = 쩌!",
+        "steps": [
+          "1. ㅉ 쓰기",
+          "2. ㅓ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅉ_ㅗ",
+        "glyph": "쪼",
+        "name": "쪼 (ㅉ+ㅗ)",
+        "hint": "쌍자음 ㅉ + ㅗ = 쪼!",
+        "steps": [
+          "1. ㅉ 쓰기",
+          "2. ㅗ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅉ_ㅜ",
+        "glyph": "쭈",
+        "name": "쭈 (ㅉ+ㅜ)",
+        "hint": "쌍자음 ㅉ + ㅜ = 쭈!",
+        "steps": [
+          "1. ㅉ 쓰기",
+          "2. ㅜ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅉ_ㅡ",
+        "glyph": "쯔",
+        "name": "쯔 (ㅉ+ㅡ)",
+        "hint": "쌍자음 ㅉ + ㅡ = 쯔!",
+        "steps": [
+          "1. ㅉ 쓰기",
+          "2. ㅡ 붙이기"
+        ]
+      },
+      {
+        "id": "d30_ㅉ_ㅣ",
+        "glyph": "찌",
+        "name": "찌 (ㅉ+ㅣ)",
+        "hint": "쌍자음 ㅉ + ㅣ = 찌!",
+        "steps": [
+          "1. ㅉ 쓰기",
+          "2. ㅣ 붙이기"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nature",
+    "name": "동물·자연",
+    "icon": "🦁",
+    "desc": "동물·자연 낱말 (60)",
+    "items": [
+      {
+        "id": "nat_0",
+        "glyph": "아기",
+        "name": "아기",
+        "hint": "자연·동물 낱말 '아기'!",
+        "steps": [
+          "1. 아",
+          "2. 기"
+        ]
+      },
+      {
+        "id": "nat_1",
+        "glyph": "나비",
+        "name": "나비",
+        "hint": "자연·동물 낱말 '나비'!",
+        "steps": [
+          "1. 나",
+          "2. 비"
+        ]
+      },
+      {
+        "id": "nat_2",
+        "glyph": "나무",
+        "name": "나무",
+        "hint": "자연·동물 낱말 '나무'!",
+        "steps": [
+          "1. 나",
+          "2. 무"
+        ]
+      },
+      {
+        "id": "nat_3",
+        "glyph": "사자",
+        "name": "사자",
+        "hint": "자연·동물 낱말 '사자'!",
+        "steps": [
+          "1. 사",
+          "2. 자"
+        ]
+      },
+      {
+        "id": "nat_4",
+        "glyph": "모자",
+        "name": "모자",
+        "hint": "자연·동물 낱말 '모자'!",
+        "steps": [
+          "1. 모",
+          "2. 자"
+        ]
+      },
+      {
+        "id": "nat_5",
+        "glyph": "오리",
+        "name": "오리",
+        "hint": "자연·동물 낱말 '오리'!",
+        "steps": [
+          "1. 오",
+          "2. 리"
+        ]
+      },
+      {
+        "id": "nat_6",
+        "glyph": "고래",
+        "name": "고래",
+        "hint": "자연·동물 낱말 '고래'!",
+        "steps": [
+          "1. 고",
+          "2. 래"
+        ]
+      },
+      {
+        "id": "nat_7",
+        "glyph": "코끼리",
+        "name": "코끼리",
+        "hint": "자연·동물 낱말 '코끼리'!",
+        "steps": [
+          "1. 코",
+          "2. 끼",
+          "3. 리"
+        ]
+      },
+      {
+        "id": "nat_8",
+        "glyph": "기린",
+        "name": "기린",
+        "hint": "자연·동물 낱말 '기린'!",
+        "steps": [
+          "1. 기",
+          "2. 린"
+        ]
+      },
+      {
+        "id": "nat_9",
+        "glyph": "토끼",
+        "name": "토끼",
+        "hint": "자연·동물 낱말 '토끼'!",
+        "steps": [
+          "1. 토",
+          "2. 끼"
+        ]
+      },
+      {
+        "id": "nat_10",
+        "glyph": "여우",
+        "name": "여우",
+        "hint": "자연·동물 낱말 '여우'!",
+        "steps": [
+          "1. 여",
+          "2. 우"
+        ]
+      },
+      {
+        "id": "nat_11",
+        "glyph": "곰돌이",
+        "name": "곰돌이",
+        "hint": "자연·동물 낱말 '곰돌이'!",
+        "steps": [
+          "1. 곰",
+          "2. 돌",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "nat_12",
+        "glyph": "개구리",
+        "name": "개구리",
+        "hint": "자연·동물 낱말 '개구리'!",
+        "steps": [
+          "1. 개",
+          "2. 구",
+          "3. 리"
+        ]
+      },
+      {
+        "id": "nat_13",
+        "glyph": "거북이",
+        "name": "거북이",
+        "hint": "자연·동물 낱말 '거북이'!",
+        "steps": [
+          "1. 거",
+          "2. 북",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "nat_14",
+        "glyph": "다람쥐",
+        "name": "다람쥐",
+        "hint": "자연·동물 낱말 '다람쥐'!",
+        "steps": [
+          "1. 다",
+          "2. 람",
+          "3. 쥐"
+        ]
+      },
+      {
+        "id": "nat_15",
+        "glyph": "강아지",
+        "name": "강아지",
+        "hint": "자연·동물 낱말 '강아지'!",
+        "steps": [
+          "1. 강",
+          "2. 아",
+          "3. 지"
+        ]
+      },
+      {
+        "id": "nat_16",
+        "glyph": "고양이",
+        "name": "고양이",
+        "hint": "자연·동물 낱말 '고양이'!",
+        "steps": [
+          "1. 고",
+          "2. 양",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "nat_17",
+        "glyph": "병아리",
+        "name": "병아리",
+        "hint": "자연·동물 낱말 '병아리'!",
+        "steps": [
+          "1. 병",
+          "2. 아",
+          "3. 리"
+        ]
+      },
+      {
+        "id": "nat_18",
+        "glyph": "송아지",
+        "name": "송아지",
+        "hint": "자연·동물 낱말 '송아지'!",
+        "steps": [
+          "1. 송",
+          "2. 아",
+          "3. 지"
+        ]
+      },
+      {
+        "id": "nat_19",
+        "glyph": "호랑이",
+        "name": "호랑이",
+        "hint": "자연·동물 낱말 '호랑이'!",
+        "steps": [
+          "1. 호",
+          "2. 랑",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "nat_20",
+        "glyph": "늑대",
+        "name": "늑대",
+        "hint": "자연·동물 낱말 '늑대'!",
+        "steps": [
+          "1. 늑",
+          "2. 대"
+        ]
+      },
+      {
+        "id": "nat_21",
+        "glyph": "하마",
+        "name": "하마",
+        "hint": "자연·동물 낱말 '하마'!",
+        "steps": [
+          "1. 하",
+          "2. 마"
+        ]
+      },
+      {
+        "id": "nat_22",
+        "glyph": "얼룩말",
+        "name": "얼룩말",
+        "hint": "자연·동물 낱말 '얼룩말'!",
+        "steps": [
+          "1. 얼",
+          "2. 룩",
+          "3. 말"
+        ]
+      },
+      {
+        "id": "nat_23",
+        "glyph": "펭귄",
+        "name": "펭귄",
+        "hint": "자연·동물 낱말 '펭귄'!",
+        "steps": [
+          "1. 펭",
+          "2. 귄"
+        ]
+      },
+      {
+        "id": "nat_24",
+        "glyph": "돌고래",
+        "name": "돌고래",
+        "hint": "자연·동물 낱말 '돌고래'!",
+        "steps": [
+          "1. 돌",
+          "2. 고",
+          "3. 래"
+        ]
+      },
+      {
+        "id": "nat_25",
+        "glyph": "상어",
+        "name": "상어",
+        "hint": "자연·동물 낱말 '상어'!",
+        "steps": [
+          "1. 상",
+          "2. 어"
+        ]
+      },
+      {
+        "id": "nat_26",
+        "glyph": "문어",
+        "name": "문어",
+        "hint": "자연·동물 낱말 '문어'!",
+        "steps": [
+          "1. 문",
+          "2. 어"
+        ]
+      },
+      {
+        "id": "nat_27",
+        "glyph": "오징어",
+        "name": "오징어",
+        "hint": "자연·동물 낱말 '오징어'!",
+        "steps": [
+          "1. 오",
+          "2. 징",
+          "3. 어"
+        ]
+      },
+      {
+        "id": "nat_28",
+        "glyph": "게",
+        "name": "게",
+        "hint": "자연·동물 낱말 '게'!",
+        "steps": [
+          "1. 게"
+        ]
+      },
+      {
+        "id": "nat_29",
+        "glyph": "해파리",
+        "name": "해파리",
+        "hint": "자연·동물 낱말 '해파리'!",
+        "steps": [
+          "1. 해",
+          "2. 파",
+          "3. 리"
+        ]
+      },
+      {
+        "id": "nat_30",
+        "glyph": "참새",
+        "name": "참새",
+        "hint": "자연·동물 낱말 '참새'!",
+        "steps": [
+          "1. 참",
+          "2. 새"
+        ]
+      },
+      {
+        "id": "nat_31",
+        "glyph": "비둘기",
+        "name": "비둘기",
+        "hint": "자연·동물 낱말 '비둘기'!",
+        "steps": [
+          "1. 비",
+          "2. 둘",
+          "3. 기"
+        ]
+      },
+      {
+        "id": "nat_32",
+        "glyph": "까치",
+        "name": "까치",
+        "hint": "자연·동물 낱말 '까치'!",
+        "steps": [
+          "1. 까",
+          "2. 치"
+        ]
+      },
+      {
+        "id": "nat_33",
+        "glyph": "부엉이",
+        "name": "부엉이",
+        "hint": "자연·동물 낱말 '부엉이'!",
+        "steps": [
+          "1. 부",
+          "2. 엉",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "nat_34",
+        "glyph": "독수리",
+        "name": "독수리",
+        "hint": "자연·동물 낱말 '독수리'!",
+        "steps": [
+          "1. 독",
+          "2. 수",
+          "3. 리"
+        ]
+      },
+      {
+        "id": "nat_35",
+        "glyph": "개미",
+        "name": "개미",
+        "hint": "자연·동물 낱말 '개미'!",
+        "steps": [
+          "1. 개",
+          "2. 미"
+        ]
+      },
+      {
+        "id": "nat_36",
+        "glyph": "꿀벌",
+        "name": "꿀벌",
+        "hint": "자연·동물 낱말 '꿀벌'!",
+        "steps": [
+          "1. 꿀",
+          "2. 벌"
+        ]
+      },
+      {
+        "id": "nat_37",
+        "glyph": "잠자리",
+        "name": "잠자리",
+        "hint": "자연·동물 낱말 '잠자리'!",
+        "steps": [
+          "1. 잠",
+          "2. 자",
+          "3. 리"
+        ]
+      },
+      {
+        "id": "nat_38",
+        "glyph": "무당벌레",
+        "name": "무당벌레",
+        "hint": "자연·동물 낱말 '무당벌레'!",
+        "steps": [
+          "1. 무",
+          "2. 당",
+          "3. 벌",
+          "4. 레"
+        ]
+      },
+      {
+        "id": "nat_39",
+        "glyph": "달팽이",
+        "name": "달팽이",
+        "hint": "자연·동물 낱말 '달팽이'!",
+        "steps": [
+          "1. 달",
+          "2. 팽",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "nat_40",
+        "glyph": "무지개",
+        "name": "무지개",
+        "hint": "자연·동물 낱말 '무지개'!",
+        "steps": [
+          "1. 무",
+          "2. 지",
+          "3. 개"
+        ]
+      },
+      {
+        "id": "nat_41",
+        "glyph": "해님",
+        "name": "해님",
+        "hint": "자연·동물 낱말 '해님'!",
+        "steps": [
+          "1. 해",
+          "2. 님"
+        ]
+      },
+      {
+        "id": "nat_42",
+        "glyph": "달님",
+        "name": "달님",
+        "hint": "자연·동물 낱말 '달님'!",
+        "steps": [
+          "1. 달",
+          "2. 님"
+        ]
+      },
+      {
+        "id": "nat_43",
+        "glyph": "별님",
+        "name": "별님",
+        "hint": "자연·동물 낱말 '별님'!",
+        "steps": [
+          "1. 별",
+          "2. 님"
+        ]
+      },
+      {
+        "id": "nat_44",
+        "glyph": "구름",
+        "name": "구름",
+        "hint": "자연·동물 낱말 '구름'!",
+        "steps": [
+          "1. 구",
+          "2. 름"
+        ]
+      },
+      {
+        "id": "nat_45",
+        "glyph": "비",
+        "name": "비",
+        "hint": "자연·동물 낱말 '비'!",
+        "steps": [
+          "1. 비"
+        ]
+      },
+      {
+        "id": "nat_46",
+        "glyph": "바람",
+        "name": "바람",
+        "hint": "자연·동물 낱말 '바람'!",
+        "steps": [
+          "1. 바",
+          "2. 람"
+        ]
+      },
+      {
+        "id": "nat_47",
+        "glyph": "눈",
+        "name": "눈",
+        "hint": "자연·동물 낱말 '눈'!",
+        "steps": [
+          "1. 눈"
+        ]
+      },
+      {
+        "id": "nat_48",
+        "glyph": "바다",
+        "name": "바다",
+        "hint": "자연·동물 낱말 '바다'!",
+        "steps": [
+          "1. 바",
+          "2. 다"
+        ]
+      },
+      {
+        "id": "nat_49",
+        "glyph": "하늘",
+        "name": "하늘",
+        "hint": "자연·동물 낱말 '하늘'!",
+        "steps": [
+          "1. 하",
+          "2. 늘"
+        ]
+      },
+      {
+        "id": "nat_50",
+        "glyph": "산",
+        "name": "산",
+        "hint": "자연·동물 낱말 '산'!",
+        "steps": [
+          "1. 산"
+        ]
+      },
+      {
+        "id": "nat_51",
+        "glyph": "강",
+        "name": "강",
+        "hint": "자연·동물 낱말 '강'!",
+        "steps": [
+          "1. 강"
+        ]
+      },
+      {
+        "id": "nat_52",
+        "glyph": "숲",
+        "name": "숲",
+        "hint": "자연·동물 낱말 '숲'!",
+        "steps": [
+          "1. 숲"
+        ]
+      },
+      {
+        "id": "nat_53",
+        "glyph": "꽃",
+        "name": "꽃",
+        "hint": "자연·동물 낱말 '꽃'!",
+        "steps": [
+          "1. 꽃"
+        ]
+      },
+      {
+        "id": "nat_54",
+        "glyph": "나뭇잎",
+        "name": "나뭇잎",
+        "hint": "자연·동물 낱말 '나뭇잎'!",
+        "steps": [
+          "1. 나",
+          "2. 뭇",
+          "3. 잎"
+        ]
+      },
+      {
+        "id": "nat_55",
+        "glyph": "풀",
+        "name": "풀",
+        "hint": "자연·동물 낱말 '풀'!",
+        "steps": [
+          "1. 풀"
+        ]
+      },
+      {
+        "id": "nat_56",
+        "glyph": "돌",
+        "name": "돌",
+        "hint": "자연·동물 낱말 '돌'!",
+        "steps": [
+          "1. 돌"
+        ]
+      },
+      {
+        "id": "nat_57",
+        "glyph": "흙",
+        "name": "흙",
+        "hint": "자연·동물 낱말 '흙'!",
+        "steps": [
+          "1. 흙"
+        ]
+      },
+      {
+        "id": "nat_58",
+        "glyph": "불",
+        "name": "불",
+        "hint": "자연·동물 낱말 '불'!",
+        "steps": [
+          "1. 불"
+        ]
+      },
+      {
+        "id": "nat_59",
+        "glyph": "씨앗",
+        "name": "씨앗",
+        "hint": "자연·동물 낱말 '씨앗'!",
+        "steps": [
+          "1. 씨",
+          "2. 앗"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "life",
+    "name": "생활·탈것",
+    "icon": "🚒",
+    "desc": "생활·탈것 낱말 (40)",
+    "items": [
+      {
+        "id": "lif_0",
+        "glyph": "가방",
+        "name": "가방",
+        "hint": "생활 낱말 '가방'!",
+        "steps": [
+          "1. 가",
+          "2. 방"
+        ]
+      },
+      {
+        "id": "lif_1",
+        "glyph": "구두",
+        "name": "구두",
+        "hint": "생활 낱말 '구두'!",
+        "steps": [
+          "1. 구",
+          "2. 두"
+        ]
+      },
+      {
+        "id": "lif_2",
+        "glyph": "기차",
+        "name": "기차",
+        "hint": "생활 낱말 '기차'!",
+        "steps": [
+          "1. 기",
+          "2. 차"
+        ]
+      },
+      {
+        "id": "lif_3",
+        "glyph": "버스",
+        "name": "버스",
+        "hint": "생활 낱말 '버스'!",
+        "steps": [
+          "1. 버",
+          "2. 스"
+        ]
+      },
+      {
+        "id": "lif_4",
+        "glyph": "택시",
+        "name": "택시",
+        "hint": "생활 낱말 '택시'!",
+        "steps": [
+          "1. 택",
+          "2. 시"
+        ]
+      },
+      {
+        "id": "lif_5",
+        "glyph": "비행기",
+        "name": "비행기",
+        "hint": "생활 낱말 '비행기'!",
+        "steps": [
+          "1. 비",
+          "2. 행",
+          "3. 기"
+        ]
+      },
+      {
+        "id": "lif_6",
+        "glyph": "로켓",
+        "name": "로켓",
+        "hint": "생활 낱말 '로켓'!",
+        "steps": [
+          "1. 로",
+          "2. 켓"
+        ]
+      },
+      {
+        "id": "lif_7",
+        "glyph": "소방차",
+        "name": "소방차",
+        "hint": "생활 낱말 '소방차'!",
+        "steps": [
+          "1. 소",
+          "2. 방",
+          "3. 차"
+        ]
+      },
+      {
+        "id": "lif_8",
+        "glyph": "경찰차",
+        "name": "경찰차",
+        "hint": "생활 낱말 '경찰차'!",
+        "steps": [
+          "1. 경",
+          "2. 찰",
+          "3. 차"
+        ]
+      },
+      {
+        "id": "lif_9",
+        "glyph": "자전거",
+        "name": "자전거",
+        "hint": "생활 낱말 '자전거'!",
+        "steps": [
+          "1. 자",
+          "2. 전",
+          "3. 거"
+        ]
+      },
+      {
+        "id": "lif_10",
+        "glyph": "시계",
+        "name": "시계",
+        "hint": "생활 낱말 '시계'!",
+        "steps": [
+          "1. 시",
+          "2. 계"
+        ]
+      },
+      {
+        "id": "lif_11",
+        "glyph": "우산",
+        "name": "우산",
+        "hint": "생활 낱말 '우산'!",
+        "steps": [
+          "1. 우",
+          "2. 산"
+        ]
+      },
+      {
+        "id": "lif_12",
+        "glyph": "전화",
+        "name": "전화",
+        "hint": "생활 낱말 '전화'!",
+        "steps": [
+          "1. 전",
+          "2. 화"
+        ]
+      },
+      {
+        "id": "lif_13",
+        "glyph": "치약",
+        "name": "치약",
+        "hint": "생활 낱말 '치약'!",
+        "steps": [
+          "1. 치",
+          "2. 약"
+        ]
+      },
+      {
+        "id": "lif_14",
+        "glyph": "칫솔",
+        "name": "칫솔",
+        "hint": "생활 낱말 '칫솔'!",
+        "steps": [
+          "1. 칫",
+          "2. 솔"
+        ]
+      },
+      {
+        "id": "lif_15",
+        "glyph": "이불",
+        "name": "이불",
+        "hint": "생활 낱말 '이불'!",
+        "steps": [
+          "1. 이",
+          "2. 불"
+        ]
+      },
+      {
+        "id": "lif_16",
+        "glyph": "베개",
+        "name": "베개",
+        "hint": "생활 낱말 '베개'!",
+        "steps": [
+          "1. 베",
+          "2. 개"
+        ]
+      },
+      {
+        "id": "lif_17",
+        "glyph": "침대",
+        "name": "침대",
+        "hint": "생활 낱말 '침대'!",
+        "steps": [
+          "1. 침",
+          "2. 대"
+        ]
+      },
+      {
+        "id": "lif_18",
+        "glyph": "책상",
+        "name": "책상",
+        "hint": "생활 낱말 '책상'!",
+        "steps": [
+          "1. 책",
+          "2. 상"
+        ]
+      },
+      {
+        "id": "lif_19",
+        "glyph": "의자",
+        "name": "의자",
+        "hint": "생활 낱말 '의자'!",
+        "steps": [
+          "1. 의",
+          "2. 자"
+        ]
+      },
+      {
+        "id": "lif_20",
+        "glyph": "연필",
+        "name": "연필",
+        "hint": "생활 낱말 '연필'!",
+        "steps": [
+          "1. 연",
+          "2. 필"
+        ]
+      },
+      {
+        "id": "lif_21",
+        "glyph": "지우개",
+        "name": "지우개",
+        "hint": "생활 낱말 '지우개'!",
+        "steps": [
+          "1. 지",
+          "2. 우",
+          "3. 개"
+        ]
+      },
+      {
+        "id": "lif_22",
+        "glyph": "공책",
+        "name": "공책",
+        "hint": "생활 낱말 '공책'!",
+        "steps": [
+          "1. 공",
+          "2. 책"
+        ]
+      },
+      {
+        "id": "lif_23",
+        "glyph": "가위",
+        "name": "가위",
+        "hint": "생활 낱말 '가위'!",
+        "steps": [
+          "1. 가",
+          "2. 위"
+        ]
+      },
+      {
+        "id": "lif_24",
+        "glyph": "풀",
+        "name": "풀",
+        "hint": "생활 낱말 '풀'!",
+        "steps": [
+          "1. 풀"
+        ]
+      },
+      {
+        "id": "lif_25",
+        "glyph": "크레파스",
+        "name": "크레파스",
+        "hint": "생활 낱말 '크레파스'!",
+        "steps": [
+          "1. 크",
+          "2. 레",
+          "3. 파",
+          "4. 스"
+        ]
+      },
+      {
+        "id": "lif_26",
+        "glyph": "스케치북",
+        "name": "스케치북",
+        "hint": "생활 낱말 '스케치북'!",
+        "steps": [
+          "1. 스",
+          "2. 케",
+          "3. 치",
+          "4. 북"
+        ]
+      },
+      {
+        "id": "lif_27",
+        "glyph": "인형",
+        "name": "인형",
+        "hint": "생활 낱말 '인형'!",
+        "steps": [
+          "1. 인",
+          "2. 형"
+        ]
+      },
+      {
+        "id": "lif_28",
+        "glyph": "블록",
+        "name": "블록",
+        "hint": "생활 낱말 '블록'!",
+        "steps": [
+          "1. 블",
+          "2. 록"
+        ]
+      },
+      {
+        "id": "lif_29",
+        "glyph": "자동차",
+        "name": "자동차",
+        "hint": "생활 낱말 '자동차'!",
+        "steps": [
+          "1. 자",
+          "2. 동",
+          "3. 차"
+        ]
+      },
+      {
+        "id": "lif_30",
+        "glyph": "트럭",
+        "name": "트럭",
+        "hint": "생활 낱말 '트럭'!",
+        "steps": [
+          "1. 트",
+          "2. 럭"
+        ]
+      },
+      {
+        "id": "lif_31",
+        "glyph": "배",
+        "name": "배",
+        "hint": "생활 낱말 '배'!",
+        "steps": [
+          "1. 배"
+        ]
+      },
+      {
+        "id": "lif_32",
+        "glyph": "잠수함",
+        "name": "잠수함",
+        "hint": "생활 낱말 '잠수함'!",
+        "steps": [
+          "1. 잠",
+          "2. 수",
+          "3. 함"
+        ]
+      },
+      {
+        "id": "lif_33",
+        "glyph": "헬기",
+        "name": "헬기",
+        "hint": "생활 낱말 '헬기'!",
+        "steps": [
+          "1. 헬",
+          "2. 기"
+        ]
+      },
+      {
+        "id": "lif_34",
+        "glyph": "구급차",
+        "name": "구급차",
+        "hint": "생활 낱말 '구급차'!",
+        "steps": [
+          "1. 구",
+          "2. 급",
+          "3. 차"
+        ]
+      },
+      {
+        "id": "lif_35",
+        "glyph": "양말",
+        "name": "양말",
+        "hint": "생활 낱말 '양말'!",
+        "steps": [
+          "1. 양",
+          "2. 말"
+        ]
+      },
+      {
+        "id": "lif_36",
+        "glyph": "신발",
+        "name": "신발",
+        "hint": "생활 낱말 '신발'!",
+        "steps": [
+          "1. 신",
+          "2. 발"
+        ]
+      },
+      {
+        "id": "lif_37",
+        "glyph": "모자",
+        "name": "모자",
+        "hint": "생활 낱말 '모자'!",
+        "steps": [
+          "1. 모",
+          "2. 자"
+        ]
+      },
+      {
+        "id": "lif_38",
+        "glyph": "장갑",
+        "name": "장갑",
+        "hint": "생활 낱말 '장갑'!",
+        "steps": [
+          "1. 장",
+          "2. 갑"
+        ]
+      },
+      {
+        "id": "lif_39",
+        "glyph": "목도리",
+        "name": "목도리",
+        "hint": "생활 낱말 '목도리'!",
+        "steps": [
+          "1. 목",
+          "2. 도",
+          "3. 리"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "food",
+    "name": "음식·과일",
+    "icon": "🍓",
+    "desc": "맛있는 낱말 (32)",
+    "items": [
+      {
+        "id": "fd_0",
+        "glyph": "사과",
+        "name": "사과",
+        "hint": "맛있는 낱말 '사과'!",
+        "steps": [
+          "1. 사",
+          "2. 과"
+        ]
+      },
+      {
+        "id": "fd_1",
+        "glyph": "바나나",
+        "name": "바나나",
+        "hint": "맛있는 낱말 '바나나'!",
+        "steps": [
+          "1. 바",
+          "2. 나",
+          "3. 나"
+        ]
+      },
+      {
+        "id": "fd_2",
+        "glyph": "포도",
+        "name": "포도",
+        "hint": "맛있는 낱말 '포도'!",
+        "steps": [
+          "1. 포",
+          "2. 도"
+        ]
+      },
+      {
+        "id": "fd_3",
+        "glyph": "딸기",
+        "name": "딸기",
+        "hint": "맛있는 낱말 '딸기'!",
+        "steps": [
+          "1. 딸",
+          "2. 기"
+        ]
+      },
+      {
+        "id": "fd_4",
+        "glyph": "수박",
+        "name": "수박",
+        "hint": "맛있는 낱말 '수박'!",
+        "steps": [
+          "1. 수",
+          "2. 박"
+        ]
+      },
+      {
+        "id": "fd_5",
+        "glyph": "참외",
+        "name": "참외",
+        "hint": "맛있는 낱말 '참외'!",
+        "steps": [
+          "1. 참",
+          "2. 외"
+        ]
+      },
+      {
+        "id": "fd_6",
+        "glyph": "멜론",
+        "name": "멜론",
+        "hint": "맛있는 낱말 '멜론'!",
+        "steps": [
+          "1. 멜",
+          "2. 론"
+        ]
+      },
+      {
+        "id": "fd_7",
+        "glyph": "귤",
+        "name": "귤",
+        "hint": "맛있는 낱말 '귤'!",
+        "steps": [
+          "1. 귤"
+        ]
+      },
+      {
+        "id": "fd_8",
+        "glyph": "오렌지",
+        "name": "오렌지",
+        "hint": "맛있는 낱말 '오렌지'!",
+        "steps": [
+          "1. 오",
+          "2. 렌",
+          "3. 지"
+        ]
+      },
+      {
+        "id": "fd_9",
+        "glyph": "키위",
+        "name": "키위",
+        "hint": "맛있는 낱말 '키위'!",
+        "steps": [
+          "1. 키",
+          "2. 위"
+        ]
+      },
+      {
+        "id": "fd_10",
+        "glyph": "복숭아",
+        "name": "복숭아",
+        "hint": "맛있는 낱말 '복숭아'!",
+        "steps": [
+          "1. 복",
+          "2. 숭",
+          "3. 아"
+        ]
+      },
+      {
+        "id": "fd_11",
+        "glyph": "배추",
+        "name": "배추",
+        "hint": "맛있는 낱말 '배추'!",
+        "steps": [
+          "1. 배",
+          "2. 추"
+        ]
+      },
+      {
+        "id": "fd_12",
+        "glyph": "당근",
+        "name": "당근",
+        "hint": "맛있는 낱말 '당근'!",
+        "steps": [
+          "1. 당",
+          "2. 근"
+        ]
+      },
+      {
+        "id": "fd_13",
+        "glyph": "오이",
+        "name": "오이",
+        "hint": "맛있는 낱말 '오이'!",
+        "steps": [
+          "1. 오",
+          "2. 이"
+        ]
+      },
+      {
+        "id": "fd_14",
+        "glyph": "감자",
+        "name": "감자",
+        "hint": "맛있는 낱말 '감자'!",
+        "steps": [
+          "1. 감",
+          "2. 자"
+        ]
+      },
+      {
+        "id": "fd_15",
+        "glyph": "고구마",
+        "name": "고구마",
+        "hint": "맛있는 낱말 '고구마'!",
+        "steps": [
+          "1. 고",
+          "2. 구",
+          "3. 마"
+        ]
+      },
+      {
+        "id": "fd_16",
+        "glyph": "토마토",
+        "name": "토마토",
+        "hint": "맛있는 낱말 '토마토'!",
+        "steps": [
+          "1. 토",
+          "2. 마",
+          "3. 토"
+        ]
+      },
+      {
+        "id": "fd_17",
+        "glyph": "옥수수",
+        "name": "옥수수",
+        "hint": "맛있는 낱말 '옥수수'!",
+        "steps": [
+          "1. 옥",
+          "2. 수",
+          "3. 수"
+        ]
+      },
+      {
+        "id": "fd_18",
+        "glyph": "밥",
+        "name": "밥",
+        "hint": "맛있는 낱말 '밥'!",
+        "steps": [
+          "1. 밥"
+        ]
+      },
+      {
+        "id": "fd_19",
+        "glyph": "국",
+        "name": "국",
+        "hint": "맛있는 낱말 '국'!",
+        "steps": [
+          "1. 국"
+        ]
+      },
+      {
+        "id": "fd_20",
+        "glyph": "빵",
+        "name": "빵",
+        "hint": "맛있는 낱말 '빵'!",
+        "steps": [
+          "1. 빵"
+        ]
+      },
+      {
+        "id": "fd_21",
+        "glyph": "우유",
+        "name": "우유",
+        "hint": "맛있는 낱말 '우유'!",
+        "steps": [
+          "1. 우",
+          "2. 유"
+        ]
+      },
+      {
+        "id": "fd_22",
+        "glyph": "치즈",
+        "name": "치즈",
+        "hint": "맛있는 낱말 '치즈'!",
+        "steps": [
+          "1. 치",
+          "2. 즈"
+        ]
+      },
+      {
+        "id": "fd_23",
+        "glyph": "계란",
+        "name": "계란",
+        "hint": "맛있는 낱말 '계란'!",
+        "steps": [
+          "1. 계",
+          "2. 란"
+        ]
+      },
+      {
+        "id": "fd_24",
+        "glyph": "만두",
+        "name": "만두",
+        "hint": "맛있는 낱말 '만두'!",
+        "steps": [
+          "1. 만",
+          "2. 두"
+        ]
+      },
+      {
+        "id": "fd_25",
+        "glyph": "피자",
+        "name": "피자",
+        "hint": "맛있는 낱말 '피자'!",
+        "steps": [
+          "1. 피",
+          "2. 자"
+        ]
+      },
+      {
+        "id": "fd_26",
+        "glyph": "김밥",
+        "name": "김밥",
+        "hint": "맛있는 낱말 '김밥'!",
+        "steps": [
+          "1. 김",
+          "2. 밥"
+        ]
+      },
+      {
+        "id": "fd_27",
+        "glyph": "떡볶이",
+        "name": "떡볶이",
+        "hint": "맛있는 낱말 '떡볶이'!",
+        "steps": [
+          "1. 떡",
+          "2. 볶",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "fd_28",
+        "glyph": "아이스크림",
+        "name": "아이스크림",
+        "hint": "맛있는 낱말 '아이스크림'!",
+        "steps": [
+          "1. 아",
+          "2. 이",
+          "3. 스",
+          "4. 크",
+          "5. 림"
+        ]
+      },
+      {
+        "id": "fd_29",
+        "glyph": "초콜릿",
+        "name": "초콜릿",
+        "hint": "맛있는 낱말 '초콜릿'!",
+        "steps": [
+          "1. 초",
+          "2. 콜",
+          "3. 릿"
+        ]
+      },
+      {
+        "id": "fd_30",
+        "glyph": "케이크",
+        "name": "케이크",
+        "hint": "맛있는 낱말 '케이크'!",
+        "steps": [
+          "1. 케",
+          "2. 이",
+          "3. 크"
+        ]
+      },
+      {
+        "id": "fd_31",
+        "glyph": "쿠키",
+        "name": "쿠키",
+        "hint": "맛있는 낱말 '쿠키'!",
+        "steps": [
+          "1. 쿠",
+          "2. 키"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batchim",
+    "name": "받침·게임 탑",
+    "icon": "👑",
+    "desc": "대표 받침·게임 (66)",
+    "items": [
+      {
+        "id": "bt_0",
+        "glyph": "밤",
+        "name": "밤",
+        "hint": "받침·게임 '밤'!",
+        "steps": [
+          "1. 밤"
+        ]
+      },
+      {
+        "id": "bt_1",
+        "glyph": "산",
+        "name": "산",
+        "hint": "받침·게임 '산'!",
+        "steps": [
+          "1. 산"
+        ]
+      },
+      {
+        "id": "bt_2",
+        "glyph": "공",
+        "name": "공",
+        "hint": "받침·게임 '공'!",
+        "steps": [
+          "1. 공"
+        ]
+      },
+      {
+        "id": "bt_3",
+        "glyph": "물",
+        "name": "물",
+        "hint": "받침·게임 '물'!",
+        "steps": [
+          "1. 물"
+        ]
+      },
+      {
+        "id": "bt_4",
+        "glyph": "달",
+        "name": "달",
+        "hint": "받침·게임 '달'!",
+        "steps": [
+          "1. 달"
+        ]
+      },
+      {
+        "id": "bt_5",
+        "glyph": "별",
+        "name": "별",
+        "hint": "받침·게임 '별'!",
+        "steps": [
+          "1. 별"
+        ]
+      },
+      {
+        "id": "bt_6",
+        "glyph": "꽃",
+        "name": "꽃",
+        "hint": "받침·게임 '꽃'!",
+        "steps": [
+          "1. 꽃"
+        ]
+      },
+      {
+        "id": "bt_7",
+        "glyph": "밥",
+        "name": "밥",
+        "hint": "받침·게임 '밥'!",
+        "steps": [
+          "1. 밥"
+        ]
+      },
+      {
+        "id": "bt_8",
+        "glyph": "손",
+        "name": "손",
+        "hint": "받침·게임 '손'!",
+        "steps": [
+          "1. 손"
+        ]
+      },
+      {
+        "id": "bt_9",
+        "glyph": "집",
+        "name": "집",
+        "hint": "받침·게임 '집'!",
+        "steps": [
+          "1. 집"
+        ]
+      },
+      {
+        "id": "bt_10",
+        "glyph": "발",
+        "name": "발",
+        "hint": "받침·게임 '발'!",
+        "steps": [
+          "1. 발"
+        ]
+      },
+      {
+        "id": "bt_11",
+        "glyph": "눈",
+        "name": "눈",
+        "hint": "받침·게임 '눈'!",
+        "steps": [
+          "1. 눈"
+        ]
+      },
+      {
+        "id": "bt_12",
+        "glyph": "코",
+        "name": "코",
+        "hint": "받침·게임 '코'!",
+        "steps": [
+          "1. 코"
+        ]
+      },
+      {
+        "id": "bt_13",
+        "glyph": "입",
+        "name": "입",
+        "hint": "받침·게임 '입'!",
+        "steps": [
+          "1. 입"
+        ]
+      },
+      {
+        "id": "bt_14",
+        "glyph": "귀",
+        "name": "귀",
+        "hint": "받침·게임 '귀'!",
+        "steps": [
+          "1. 귀"
+        ]
+      },
+      {
+        "id": "bt_15",
+        "glyph": "목",
+        "name": "목",
+        "hint": "받침·게임 '목'!",
+        "steps": [
+          "1. 목"
+        ]
+      },
+      {
+        "id": "bt_16",
+        "glyph": "팔",
+        "name": "팔",
+        "hint": "받침·게임 '팔'!",
+        "steps": [
+          "1. 팔"
+        ]
+      },
+      {
+        "id": "bt_17",
+        "glyph": "다리",
+        "name": "다리",
+        "hint": "받침·게임 '다리'!",
+        "steps": [
+          "1. 다",
+          "2. 리"
+        ]
+      },
+      {
+        "id": "bt_18",
+        "glyph": "배",
+        "name": "배",
+        "hint": "받침·게임 '배'!",
+        "steps": [
+          "1. 배"
+        ]
+      },
+      {
+        "id": "bt_19",
+        "glyph": "등",
+        "name": "등",
+        "hint": "받침·게임 '등'!",
+        "steps": [
+          "1. 등"
+        ]
+      },
+      {
+        "id": "bt_20",
+        "glyph": "책",
+        "name": "책",
+        "hint": "받침·게임 '책'!",
+        "steps": [
+          "1. 책"
+        ]
+      },
+      {
+        "id": "bt_21",
+        "glyph": "빵",
+        "name": "빵",
+        "hint": "받침·게임 '빵'!",
+        "steps": [
+          "1. 빵"
+        ]
+      },
+      {
+        "id": "bt_22",
+        "glyph": "콩",
+        "name": "콩",
+        "hint": "받침·게임 '콩'!",
+        "steps": [
+          "1. 콩"
+        ]
+      },
+      {
+        "id": "bt_23",
+        "glyph": "컵",
+        "name": "컵",
+        "hint": "받침·게임 '컵'!",
+        "steps": [
+          "1. 컵"
+        ]
+      },
+      {
+        "id": "bt_24",
+        "glyph": "문",
+        "name": "문",
+        "hint": "받침·게임 '문'!",
+        "steps": [
+          "1. 문"
+        ]
+      },
+      {
+        "id": "bt_25",
+        "glyph": "방",
+        "name": "방",
+        "hint": "받침·게임 '방'!",
+        "steps": [
+          "1. 방"
+        ]
+      },
+      {
+        "id": "bt_26",
+        "glyph": "창",
+        "name": "창",
+        "hint": "받침·게임 '창'!",
+        "steps": [
+          "1. 창"
+        ]
+      },
+      {
+        "id": "bt_27",
+        "glyph": "벽",
+        "name": "벽",
+        "hint": "받침·게임 '벽'!",
+        "steps": [
+          "1. 벽"
+        ]
+      },
+      {
+        "id": "bt_28",
+        "glyph": "침",
+        "name": "침",
+        "hint": "받침·게임 '침'!",
+        "steps": [
+          "1. 침"
+        ]
+      },
+      {
+        "id": "bt_29",
+        "glyph": "밭",
+        "name": "밭",
+        "hint": "받침·게임 '밭'!",
+        "steps": [
+          "1. 밭"
+        ]
+      },
+      {
+        "id": "bt_30",
+        "glyph": "숲",
+        "name": "숲",
+        "hint": "받침·게임 '숲'!",
+        "steps": [
+          "1. 숲"
+        ]
+      },
+      {
+        "id": "bt_31",
+        "glyph": "길",
+        "name": "길",
+        "hint": "받침·게임 '길'!",
+        "steps": [
+          "1. 길"
+        ]
+      },
+      {
+        "id": "bt_32",
+        "glyph": "땅",
+        "name": "땅",
+        "hint": "받침·게임 '땅'!",
+        "steps": [
+          "1. 땅"
+        ]
+      },
+      {
+        "id": "bt_33",
+        "glyph": "힘",
+        "name": "힘",
+        "hint": "받침·게임 '힘'!",
+        "steps": [
+          "1. 힘"
+        ]
+      },
+      {
+        "id": "bt_34",
+        "glyph": "꿈",
+        "name": "꿈",
+        "hint": "받침·게임 '꿈'!",
+        "steps": [
+          "1. 꿈"
+        ]
+      },
+      {
+        "id": "bt_35",
+        "glyph": "말",
+        "name": "말",
+        "hint": "받침·게임 '말'!",
+        "steps": [
+          "1. 말"
+        ]
+      },
+      {
+        "id": "bt_36",
+        "glyph": "땀",
+        "name": "땀",
+        "hint": "받침·게임 '땀'!",
+        "steps": [
+          "1. 땀"
+        ]
+      },
+      {
+        "id": "bt_37",
+        "glyph": "맘",
+        "name": "맘",
+        "hint": "받침·게임 '맘'!",
+        "steps": [
+          "1. 맘"
+        ]
+      },
+      {
+        "id": "bt_38",
+        "glyph": "섬",
+        "name": "섬",
+        "hint": "받침·게임 '섬'!",
+        "steps": [
+          "1. 섬"
+        ]
+      },
+      {
+        "id": "bt_39",
+        "glyph": "곰",
+        "name": "곰",
+        "hint": "받침·게임 '곰'!",
+        "steps": [
+          "1. 곰"
+        ]
+      },
+      {
+        "id": "bt_40",
+        "glyph": "솜",
+        "name": "솜",
+        "hint": "받침·게임 '솜'!",
+        "steps": [
+          "1. 솜"
+        ]
+      },
+      {
+        "id": "bt_41",
+        "glyph": "춤",
+        "name": "춤",
+        "hint": "받침·게임 '춤'!",
+        "steps": [
+          "1. 춤"
+        ]
+      },
+      {
+        "id": "bt_42",
+        "glyph": "빔",
+        "name": "빔",
+        "hint": "받침·게임 '빔'!",
+        "steps": [
+          "1. 빔"
+        ]
+      },
+      {
+        "id": "bt_43",
+        "glyph": "컵",
+        "name": "컵",
+        "hint": "받침·게임 '컵'!",
+        "steps": [
+          "1. 컵"
+        ]
+      },
+      {
+        "id": "bt_44",
+        "glyph": "칼",
+        "name": "칼",
+        "hint": "받침·게임 '칼'!",
+        "steps": [
+          "1. 칼"
+        ]
+      },
+      {
+        "id": "bt_45",
+        "glyph": "풀",
+        "name": "풀",
+        "hint": "받침·게임 '풀'!",
+        "steps": [
+          "1. 풀"
+        ]
+      },
+      {
+        "id": "bt_46",
+        "glyph": "뜰",
+        "name": "뜰",
+        "hint": "받침·게임 '뜰'!",
+        "steps": [
+          "1. 뜰"
+        ]
+      },
+      {
+        "id": "bt_47",
+        "glyph": "돌",
+        "name": "돌",
+        "hint": "받침·게임 '돌'!",
+        "steps": [
+          "1. 돌"
+        ]
+      },
+      {
+        "id": "bt_48",
+        "glyph": "솔",
+        "name": "솔",
+        "hint": "받침·게임 '솔'!",
+        "steps": [
+          "1. 솔"
+        ]
+      },
+      {
+        "id": "bt_49",
+        "glyph": "뿔",
+        "name": "뿔",
+        "hint": "받침·게임 '뿔'!",
+        "steps": [
+          "1. 뿔"
+        ]
+      },
+      {
+        "id": "bt_50",
+        "glyph": "탈",
+        "name": "탈",
+        "hint": "받침·게임 '탈'!",
+        "steps": [
+          "1. 탈"
+        ]
+      },
+      {
+        "id": "bt_51",
+        "glyph": "알",
+        "name": "알",
+        "hint": "받침·게임 '알'!",
+        "steps": [
+          "1. 알"
+        ]
+      },
+      {
+        "id": "bt_52",
+        "glyph": "줄",
+        "name": "줄",
+        "hint": "받침·게임 '줄'!",
+        "steps": [
+          "1. 줄"
+        ]
+      },
+      {
+        "id": "bt_53",
+        "glyph": "별",
+        "name": "별",
+        "hint": "받침·게임 '별'!",
+        "steps": [
+          "1. 별"
+        ]
+      },
+      {
+        "id": "bt_54",
+        "glyph": "달빛",
+        "name": "달빛",
+        "hint": "받침·게임 '달빛'!",
+        "steps": [
+          "1. 달",
+          "2. 빛"
+        ]
+      },
+      {
+        "id": "bt_55",
+        "glyph": "햇빛",
+        "name": "햇빛",
+        "hint": "받침·게임 '햇빛'!",
+        "steps": [
+          "1. 햇",
+          "2. 빛"
+        ]
+      },
+      {
+        "id": "bt_56",
+        "glyph": "바람",
+        "name": "바람",
+        "hint": "받침·게임 '바람'!",
+        "steps": [
+          "1. 바",
+          "2. 람"
+        ]
+      },
+      {
+        "id": "bt_57",
+        "glyph": "물방울",
+        "name": "물방울",
+        "hint": "받침·게임 '물방울'!",
+        "steps": [
+          "1. 물",
+          "2. 방",
+          "3. 울"
+        ]
+      },
+      {
+        "id": "bt_58",
+        "glyph": "마리오",
+        "name": "마리오",
+        "hint": "받침·게임 '마리오'!",
+        "steps": [
+          "1. 마",
+          "2. 리",
+          "3. 오"
+        ]
+      },
+      {
+        "id": "bt_59",
+        "glyph": "코인",
+        "name": "코인",
+        "hint": "받침·게임 '코인'!",
+        "steps": [
+          "1. 코",
+          "2. 인"
+        ]
+      },
+      {
+        "id": "bt_60",
+        "glyph": "버섯",
+        "name": "버섯",
+        "hint": "받침·게임 '버섯'!",
+        "steps": [
+          "1. 버",
+          "2. 섯"
+        ]
+      },
+      {
+        "id": "bt_61",
+        "glyph": "블록",
+        "name": "블록",
+        "hint": "받침·게임 '블록'!",
+        "steps": [
+          "1. 블",
+          "2. 록"
+        ]
+      },
+      {
+        "id": "bt_62",
+        "glyph": "곡괭이",
+        "name": "곡괭이",
+        "hint": "받침·게임 '곡괭이'!",
+        "steps": [
+          "1. 곡",
+          "2. 괭",
+          "3. 이"
+        ]
+      },
+      {
+        "id": "bt_63",
+        "glyph": "다이아",
+        "name": "다이아",
+        "hint": "받침·게임 '다이아'!",
+        "steps": [
+          "1. 다",
+          "2. 이",
+          "3. 아"
+        ]
+      },
+      {
+        "id": "bt_64",
+        "glyph": "에메랄드",
+        "name": "에메랄드",
+        "hint": "받침·게임 '에메랄드'!",
+        "steps": [
+          "1. 에",
+          "2. 메",
+          "3. 랄",
+          "4. 드"
+        ]
+      },
+      {
+        "id": "bt_65",
+        "glyph": "드래곤",
+        "name": "드래곤",
+        "hint": "받침·게임 '드래곤'!",
+        "steps": [
+          "1. 드",
+          "2. 래",
+          "3. 곤"
+        ]
+      }
+    ]
+  }
+];
+
+  // 72 collectible rewards across 4 themed collections
+  var DEX_CATS = [{"id": "all", "label": "전체"}, {"id": "hero", "label": "🎮 영웅·캐릭터"}, {"id": "block", "label": "🧱 블록·광물"}, {"id": "tool", "label": "⛏️ 도구·장비"}, {"id": "mob", "label": "🐾 친구·몬스터"}, {"id": "kingdom", "label": "🍄 점프 왕국"}];
+  var activeDexCat = "all";
+  var REWARDS = [
+  {
+    "id": "h_redcap",
+    "cat": "hero",
+    "icon": "🔴",
+    "name": "빨간 모자 배관공",
+    "tier": "legend"
+  },
+  {
+    "id": "h_greencap",
+    "cat": "hero",
+    "icon": "🟢",
+    "name": "초록 모자 동생",
+    "tier": "rare"
+  },
+  {
+    "id": "h_princess",
+    "cat": "hero",
+    "icon": "👸",
+    "name": "복숭아 왕국 공주",
+    "tier": "legend"
+  },
+  {
+    "id": "h_daisy",
+    "cat": "hero",
+    "icon": "🌼",
+    "name": "해바라기 공주",
+    "tier": "rare"
+  },
+  {
+    "id": "h_dino",
+    "cat": "hero",
+    "icon": "🦖",
+    "name": "초록 아기 공룡",
+    "tier": "legend"
+  },
+  {
+    "id": "h_toad",
+    "cat": "hero",
+    "icon": "🍄",
+    "name": "버섯 수호대원",
+    "tier": "common"
+  },
+  {
+    "id": "h_toadette",
+    "cat": "hero",
+    "icon": "🎀",
+    "name": "분홍 버섯 대장",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_turtleking",
+    "cat": "hero",
+    "icon": "🐢",
+    "name": "불꽃 거북 대왕",
+    "tier": "legend"
+  },
+  {
+    "id": "h_jr",
+    "cat": "hero",
+    "icon": "😈",
+    "name": "꼬마 거북 왕자",
+    "tier": "rare"
+  },
+  {
+    "id": "h_wario",
+    "cat": "hero",
+    "icon": "🟡",
+    "name": "노란 모자 대장",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_waluigi",
+    "cat": "hero",
+    "icon": "🟣",
+    "name": "보라 키다리 라이벌",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_dk",
+    "cat": "hero",
+    "icon": "🦍",
+    "name": "바나나 고릴라",
+    "tier": "rare"
+  },
+  {
+    "id": "h_ghost",
+    "cat": "hero",
+    "icon": "👻",
+    "name": "부끄 유령 친구",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_bomb",
+    "cat": "hero",
+    "icon": "💣",
+    "name": "둥글 폭탄 병사",
+    "tier": "common"
+  },
+  {
+    "id": "h_piranha",
+    "cat": "hero",
+    "icon": "🌺",
+    "name": "파이프 꽃 몬스터",
+    "tier": "common"
+  },
+  {
+    "id": "h_shyguy",
+    "cat": "hero",
+    "icon": "🎭",
+    "name": "가면 꼬마 병사",
+    "tier": "common"
+  },
+  {
+    "id": "h_bullet",
+    "cat": "hero",
+    "icon": "🚀",
+    "name": "슝슝 총알 로켓",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_starboy",
+    "cat": "hero",
+    "icon": "🌠",
+    "name": "우주 별 요정",
+    "tier": "rare"
+  },
+  {
+    "id": "h_steve",
+    "cat": "hero",
+    "icon": "🧑‍🌾",
+    "name": "네모 모험가",
+    "tier": "legend"
+  },
+  {
+    "id": "h_alex",
+    "cat": "hero",
+    "icon": "👩‍🔧",
+    "name": "초록 옷 탐험가",
+    "tier": "rare"
+  },
+  {
+    "id": "h_villager",
+    "cat": "hero",
+    "icon": "👨‍🌾",
+    "name": "거래하는 마을주민",
+    "tier": "common"
+  },
+  {
+    "id": "h_wandering",
+    "cat": "hero",
+    "icon": "🧳",
+    "name": "떠돌이 상인",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_knight",
+    "cat": "hero",
+    "icon": "⚔️",
+    "name": "다이아 기사",
+    "tier": "legend"
+  },
+  {
+    "id": "h_archer",
+    "cat": "hero",
+    "icon": "🧝",
+    "name": "숲속 명사수",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_snow",
+    "cat": "hero",
+    "icon": "⛄",
+    "name": "눈사람 수호자",
+    "tier": "common"
+  },
+  {
+    "id": "h_axolotl",
+    "cat": "hero",
+    "icon": "🦎",
+    "name": "분홍 물 도롱뇽",
+    "tier": "rare"
+  },
+  {
+    "id": "h_allay",
+    "cat": "hero",
+    "icon": "🧚",
+    "name": "파랑 날개 요정",
+    "tier": "rare"
+  },
+  {
+    "id": "h_enderman",
+    "cat": "hero",
+    "icon": "🖤",
+    "name": "순간이동 거인",
+    "tier": "rare"
+  },
+  {
+    "id": "h_warden",
+    "cat": "hero",
+    "icon": "🧿",
+    "name": "깊은 어둠 파수꾼",
+    "tier": "legend"
+  },
+  {
+    "id": "h_wither",
+    "cat": "hero",
+    "icon": "🌑",
+    "name": "삼두 그림자 보스",
+    "tier": "legend"
+  },
+  {
+    "id": "h_ghast",
+    "cat": "hero",
+    "icon": "🌫️",
+    "name": "하얀 하늘 유령",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_blaze",
+    "cat": "hero",
+    "icon": "☄️",
+    "name": "황금 불꽃 정령",
+    "tier": "rare"
+  },
+  {
+    "id": "h_witch",
+    "cat": "hero",
+    "icon": "🧙",
+    "name": "포션 마녀",
+    "tier": "uncommon"
+  },
+  {
+    "id": "h_piglin",
+    "cat": "hero",
+    "icon": "🐗",
+    "name": "황금 돼지 전사",
+    "tier": "common"
+  },
+  {
+    "id": "h_turtle",
+    "cat": "hero",
+    "icon": "🐢",
+    "name": "바다 초록 거북이",
+    "tier": "common"
+  },
+  {
+    "id": "h_hero",
+    "cat": "hero",
+    "icon": "🏆",
+    "name": "전설의 한글 영웅",
+    "tier": "legend"
+  },
+  {
+    "id": "dirt",
+    "cat": "block",
+    "icon": "🟫",
+    "name": "흙 블록",
+    "tier": "common"
+  },
+  {
+    "id": "grass",
+    "cat": "block",
+    "icon": "🟩",
+    "name": "잔디 블록",
+    "tier": "common"
+  },
+  {
+    "id": "wood",
+    "cat": "block",
+    "icon": "🪵",
+    "name": "참나무 블록",
+    "tier": "common"
+  },
+  {
+    "id": "birch",
+    "cat": "block",
+    "icon": "🤍",
+    "name": "자작나무",
+    "tier": "common"
+  },
+  {
+    "id": "stone",
+    "cat": "block",
+    "icon": "🪨",
+    "name": "조약돌",
+    "tier": "common"
+  },
+  {
+    "id": "sand",
+    "cat": "block",
+    "icon": "🏖️",
+    "name": "모래 블록",
+    "tier": "common"
+  },
+  {
+    "id": "glass",
+    "cat": "block",
+    "icon": "🪟",
+    "name": "투명 유리",
+    "tier": "common"
+  },
+  {
+    "id": "brick",
+    "cat": "block",
+    "icon": "🧱",
+    "name": "벽돌 블록",
+    "tier": "common"
+  },
+  {
+    "id": "coal",
+    "cat": "block",
+    "icon": "⬛",
+    "name": "석탄 조각",
+    "tier": "common"
+  },
+  {
+    "id": "copper",
+    "cat": "block",
+    "icon": "🟠",
+    "name": "구리 광석",
+    "tier": "uncommon"
+  },
+  {
+    "id": "iron",
+    "cat": "block",
+    "icon": "⚙️",
+    "name": "철 주괴",
+    "tier": "uncommon"
+  },
+  {
+    "id": "lapis",
+    "cat": "block",
+    "icon": "🔵",
+    "name": "청금석",
+    "tier": "uncommon"
+  },
+  {
+    "id": "redstone",
+    "cat": "block",
+    "icon": "🔴",
+    "name": "레드스톤",
+    "tier": "uncommon"
+  },
+  {
+    "id": "gold",
+    "cat": "block",
+    "icon": "🟨",
+    "name": "금 블록",
+    "tier": "uncommon"
+  },
+  {
+    "id": "obsidian",
+    "cat": "block",
+    "icon": "🟪",
+    "name": "흑요석",
+    "tier": "rare"
+  },
+  {
+    "id": "emerald",
+    "cat": "block",
+    "icon": "💚",
+    "name": "에메랄드",
+    "tier": "rare"
+  },
+  {
+    "id": "diamond",
+    "cat": "block",
+    "icon": "💎",
+    "name": "다이아몬드",
+    "tier": "rare"
+  },
+  {
+    "id": "netherite",
+    "cat": "block",
+    "icon": "🖤",
+    "name": "네더라이트",
+    "tier": "legend"
+  },
+  {
+    "id": "t_wpick",
+    "cat": "tool",
+    "icon": "🪵",
+    "name": "나무 곡괭이",
+    "tier": "common"
+  },
+  {
+    "id": "t_spick",
+    "cat": "tool",
+    "icon": "🪨",
+    "name": "돌 곡괭이",
+    "tier": "common"
+  },
+  {
+    "id": "t_torch",
+    "cat": "tool",
+    "icon": "🕯️",
+    "name": "횃불",
+    "tier": "common"
+  },
+  {
+    "id": "t_bucket",
+    "cat": "tool",
+    "icon": "🪣",
+    "name": "물 양동이",
+    "tier": "common"
+  },
+  {
+    "id": "t_bed",
+    "cat": "tool",
+    "icon": "🛏️",
+    "name": "모험 침대",
+    "tier": "common"
+  },
+  {
+    "id": "t_ipick",
+    "cat": "tool",
+    "icon": "⛏️",
+    "name": "철 곡괭이",
+    "tier": "uncommon"
+  },
+  {
+    "id": "t_sword",
+    "cat": "tool",
+    "icon": "🗡️",
+    "name": "철 검",
+    "tier": "uncommon"
+  },
+  {
+    "id": "t_shield",
+    "cat": "tool",
+    "icon": "🛡️",
+    "name": "튼튼 방패",
+    "tier": "uncommon"
+  },
+  {
+    "id": "t_bow",
+    "cat": "tool",
+    "icon": "🏹",
+    "name": "활과 화살",
+    "tier": "uncommon"
+  },
+  {
+    "id": "t_rod",
+    "cat": "tool",
+    "icon": "🎣",
+    "name": "낚싯대",
+    "tier": "uncommon"
+  },
+  {
+    "id": "t_compass",
+    "cat": "tool",
+    "icon": "🧭",
+    "name": "탐험 나침반",
+    "tier": "uncommon"
+  },
+  {
+    "id": "t_clock",
+    "cat": "tool",
+    "icon": "🕰️",
+    "name": "황금 시계",
+    "tier": "rare"
+  },
+  {
+    "id": "t_lantern",
+    "cat": "tool",
+    "icon": "🏮",
+    "name": "영혼 랜턴",
+    "tier": "rare"
+  },
+  {
+    "id": "t_anvil",
+    "cat": "tool",
+    "icon": "🔨",
+    "name": "대장간 모루",
+    "tier": "rare"
+  },
+  {
+    "id": "t_book",
+    "cat": "tool",
+    "icon": "📖",
+    "name": "마법 인챈트북",
+    "tier": "rare"
+  },
+  {
+    "id": "t_elytra",
+    "cat": "tool",
+    "icon": "🪽",
+    "name": "하늘 겉날개",
+    "tier": "legend"
+  },
+  {
+    "id": "t_trident",
+    "cat": "tool",
+    "icon": "🔱",
+    "name": "바다 삼지창",
+    "tier": "legend"
+  },
+  {
+    "id": "t_dpick",
+    "cat": "tool",
+    "icon": "💠",
+    "name": "다이아 곡괭이",
+    "tier": "legend"
+  },
+  {
+    "id": "m_pig",
+    "cat": "mob",
+    "icon": "🐷",
+    "name": "아기 돼지",
+    "tier": "common"
+  },
+  {
+    "id": "m_sheep",
+    "cat": "mob",
+    "icon": "🐑",
+    "name": "폭신 양",
+    "tier": "common"
+  },
+  {
+    "id": "m_cow",
+    "cat": "mob",
+    "icon": "🐮",
+    "name": "얼룩 젖소",
+    "tier": "common"
+  },
+  {
+    "id": "m_chick",
+    "cat": "mob",
+    "icon": "🐔",
+    "name": "꼬꼬 닭",
+    "tier": "common"
+  },
+  {
+    "id": "m_rabbit",
+    "cat": "mob",
+    "icon": "🐰",
+    "name": "깡충 토끼",
+    "tier": "common"
+  },
+  {
+    "id": "m_bee",
+    "cat": "mob",
+    "icon": "🐝",
+    "name": "윙윙 꿀벌",
+    "tier": "common"
+  },
+  {
+    "id": "m_fox",
+    "cat": "mob",
+    "icon": "🦊",
+    "name": "숲속 여우",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m_panda",
+    "cat": "mob",
+    "icon": "🐼",
+    "name": "대나무 판다",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m_wolf",
+    "cat": "mob",
+    "icon": "🐺",
+    "name": "용감한 늑대",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m_cat",
+    "cat": "mob",
+    "icon": "🐱",
+    "name": "마을 고양이",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m_dolphin",
+    "cat": "mob",
+    "icon": "🐬",
+    "name": "바다 돌고래",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m_slime",
+    "cat": "mob",
+    "icon": "🟢",
+    "name": "통통 슬라임",
+    "tier": "uncommon"
+  },
+  {
+    "id": "m_zombie",
+    "cat": "mob",
+    "icon": "🧟",
+    "name": "꼬마 좀비",
+    "tier": "rare"
+  },
+  {
+    "id": "m_skel",
+    "cat": "mob",
+    "icon": "💀",
+    "name": "활 스켈레톤",
+    "tier": "rare"
+  },
+  {
+    "id": "m_spider",
+    "cat": "mob",
+    "icon": "🕷️",
+    "name": "동굴 거미",
+    "tier": "rare"
+  },
+  {
+    "id": "m_creeper",
+    "cat": "mob",
+    "icon": "🧨",
+    "name": "초록 폭탄몬",
+    "tier": "rare"
+  },
+  {
+    "id": "m_golem",
+    "cat": "mob",
+    "icon": "🤖",
+    "name": "철 골렘",
+    "tier": "legend"
+  },
+  {
+    "id": "m_dragon",
+    "cat": "mob",
+    "icon": "🐉",
+    "name": "끝판 드래곤",
+    "tier": "legend"
+  },
+  {
+    "id": "k_coin",
+    "cat": "kingdom",
+    "icon": "🪙",
+    "name": "황금 코인",
+    "tier": "common"
+  },
+  {
+    "id": "k_qbox",
+    "cat": "kingdom",
+    "icon": "❓",
+    "name": "물음표 상자",
+    "tier": "common"
+  },
+  {
+    "id": "k_brick",
+    "cat": "kingdom",
+    "icon": "🟧",
+    "name": "점프 벽돌",
+    "tier": "common"
+  },
+  {
+    "id": "k_pipe",
+    "cat": "kingdom",
+    "icon": "🟩",
+    "name": "초록 파이프",
+    "tier": "common"
+  },
+  {
+    "id": "k_cloud",
+    "cat": "kingdom",
+    "icon": "☁️",
+    "name": "폭신 구름",
+    "tier": "common"
+  },
+  {
+    "id": "k_cherry",
+    "cat": "kingdom",
+    "icon": "🍒",
+    "name": "더블 체리",
+    "tier": "common"
+  },
+  {
+    "id": "k_mush",
+    "cat": "kingdom",
+    "icon": "🍄",
+    "name": "커지는 버섯",
+    "tier": "uncommon"
+  },
+  {
+    "id": "k_1up",
+    "cat": "kingdom",
+    "icon": "🍀",
+    "name": "행운 1UP 버섯",
+    "tier": "uncommon"
+  },
+  {
+    "id": "k_egg",
+    "cat": "kingdom",
+    "icon": "🥚",
+    "name": "알록달록 알",
+    "tier": "uncommon"
+  },
+  {
+    "id": "k_shell",
+    "cat": "kingdom",
+    "icon": "🐢",
+    "name": "등껍질 스피드",
+    "tier": "uncommon"
+  },
+  {
+    "id": "k_leaf",
+    "cat": "kingdom",
+    "icon": "🍂",
+    "name": "너구리 나뭇잎",
+    "tier": "uncommon"
+  },
+  {
+    "id": "k_bell",
+    "cat": "kingdom",
+    "icon": "🔔",
+    "name": "고양이 방울",
+    "tier": "uncommon"
+  },
+  {
+    "id": "k_fire",
+    "cat": "kingdom",
+    "icon": "🔥",
+    "name": "불꽃 파워",
+    "tier": "rare"
+  },
+  {
+    "id": "k_ice",
+    "cat": "kingdom",
+    "icon": "❄️",
+    "name": "얼음 파워",
+    "tier": "rare"
+  },
+  {
+    "id": "k_kart",
+    "cat": "kingdom",
+    "icon": "🏎️",
+    "name": "번개 카트",
+    "tier": "rare"
+  },
+  {
+    "id": "k_flag",
+    "cat": "kingdom",
+    "icon": "🚩",
+    "name": "골인 깃발",
+    "tier": "rare"
+  },
+  {
+    "id": "k_star",
+    "cat": "kingdom",
+    "icon": "🌟",
+    "name": "무적 슈퍼 별",
+    "tier": "legend"
+  },
+  {
+    "id": "k_crown",
+    "cat": "kingdom",
+    "icon": "👑",
+    "name": "한글 마스터 왕관",
+    "tier": "legend"
+  }
+];
+
+  function gKey(k, f) { try { var v = localStorage.getItem(k); return v === null ? f : v; } catch (e) { return f; } }
+  function sKey(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function gNum(k, f) { var v = gKey(k, ""); var n = Number(v); return (v !== "" && isFinite(n)) ? n : f; }
+
+  var worldIdx = gNum("bh_world", 0);
+  var itemIdx  = gNum("bh_item", 0);
+  var coins    = gNum("bh_coins", 0);
+  var sfxOn    = gKey("bh_sfx", "1") === "1";
+  var brushBig = gKey("bh_brush", "1") === "1";
+  var guideOn  = true;
+  var penColor = gKey("bh_pen", "#1E293B");
+
+  function getStars(itemId) { return gNum("bh_star_" + itemId, 0); }
+  function setStars(itemId, s) { if (s > getStars(itemId)) sKey("bh_star_" + itemId, s); }
+  function getDexCount(rid) { return gNum("bh_dex_" + rid, 0); }
+  function addDex(rid) { sKey("bh_dex_" + rid, getDexCount(rid) + 1); }
+
+  function totalStars() {
+    var t = 0;
+    WORLDS.forEach(function (w) { w.items.forEach(function (it) { t += getStars(it.id); }); });
+    return t;
+  }
+  function ownedTypes() {
+    var c = 0;
+    REWARDS.forEach(function (r) { if (getDexCount(r.id) > 0) c += 1; });
+    return c;
+  }
+
+  // Retro Web Audio chimes (guarded for older iOS)
+  function playTone(notes) {
+    if (!sfxOn) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      var ctx = new AC();
+      var t = ctx.currentTime;
+      notes.forEach(function (n) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = n.type || "square";
+        o.frequency.setValueAtTime(n.f, t + n.at);
+        g.gain.setValueAtTime(0.08, t + n.at);
+        g.gain.exponentialRampToValueAtTime(0.001, t + n.at + n.d);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t + n.at);
+        o.stop(t + n.at + n.d + 0.02);
+      });
+    } catch (e) {}
+  }
+  function sfxCoin() { playTone([{ f: 988, at: 0, d: 0.09 }, { f: 1319, at: 0.08, d: 0.22 }]); }
+  function sfxWin()  { playTone([{ f: 523, at: 0, d: 0.1 }, { f: 659, at: 0.09, d: 0.1 }, { f: 784, at: 0.18, d: 0.1 }, { f: 1047, at: 0.27, d: 0.3 }]); }
+
+  function el(id) { return document.getElementById(id); }
+
+  function currentItem() {
+    var w = WORLDS[worldIdx] || WORLDS[0];
+    return w.items[itemIdx] || w.items[0];
+  }
+
+  // Canvas setup
+  var guideCv = el("guide-cv");
+  var drawCv  = el("draw-cv");
+  var gCtx = guideCv.getContext("2d");
+  var dCtx = drawCv.getContext("2d");
+  var boardSize = 360;
+  var drawing = false;
+  var hasInk = false;
+  var lastX = 0, lastY = 0;
+
+  function resizeCanvases() {
+    var rect = el("board-wrap").getBoundingClientRect();
+    var size = Math.max(240, Math.round(rect.width));
+    boardSize = size;
+    guideCv.width = size;
+    guideCv.height = size;
+    drawCv.width = size;
+    drawCv.height = size;
+    drawGuide();
+  }
+
+  function renderMask(ctx, it, color, strokeW, showNumbers) {
+    var s = boardSize;
+    ctx.clearRect(0, 0, s, s);
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+
+    if (it.drawKind === "hline") {
+      ctx.lineWidth = strokeW;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.18, s * 0.5);
+      ctx.lineTo(s * 0.82, s * 0.5);
+      ctx.stroke();
+      if (showNumbers) drawBadge(ctx, s * 0.18, s * 0.5, "1");
+    } else if (it.drawKind === "vline") {
+      ctx.lineWidth = strokeW;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.5, s * 0.18);
+      ctx.lineTo(s * 0.5, s * 0.82);
+      ctx.stroke();
+      if (showNumbers) drawBadge(ctx, s * 0.5, s * 0.18, "1");
+    } else if (it.drawKind === "circle") {
+      ctx.lineWidth = strokeW;
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.5, s * 0.28, 0, Math.PI * 2);
+      ctx.stroke();
+      if (showNumbers) drawBadge(ctx, s * 0.5, s * 0.22, "1");
+    } else if (it.drawKind === "square") {
+      ctx.lineWidth = strokeW;
+      ctx.strokeRect(s * 0.22, s * 0.22, s * 0.56, s * 0.56);
+      if (showNumbers) drawBadge(ctx, s * 0.22, s * 0.22, "1");
+    } else if (it.drawKind === "tri") {
+      ctx.lineWidth = strokeW;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.5, s * 0.18);
+      ctx.lineTo(s * 0.82, s * 0.78);
+      ctx.lineTo(s * 0.18, s * 0.78);
+      ctx.closePath();
+      ctx.stroke();
+      if (showNumbers) drawBadge(ctx, s * 0.5, s * 0.18, "1");
+    } else if (it.drawKind === "slash") {
+      ctx.lineWidth = strokeW;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.78, s * 0.2);
+      ctx.lineTo(s * 0.22, s * 0.8);
+      ctx.stroke();
+      if (showNumbers) drawBadge(ctx, s * 0.78, s * 0.2, "1");
+    } else if (it.drawKind === "bslash") {
+      ctx.lineWidth = strokeW;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.22, s * 0.2);
+      ctx.lineTo(s * 0.78, s * 0.8);
+      ctx.stroke();
+      if (showNumbers) drawBadge(ctx, s * 0.22, s * 0.2, "1");
+    } else if (it.drawKind === "zigzag") {
+      ctx.lineWidth = strokeW;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.22, s * 0.24);
+      ctx.lineTo(s * 0.72, s * 0.24);
+      ctx.lineTo(s * 0.28, s * 0.76);
+      ctx.lineTo(s * 0.78, s * 0.76);
+      ctx.stroke();
+      if (showNumbers) drawBadge(ctx, s * 0.22, s * 0.24, "1");
+    } else {
+      var len = (it.glyph || "").length;
+      var ratio = len >= 3 ? 0.29 : (len === 2 ? 0.42 : 0.74);
+      ctx.font = "900 " + Math.round(s * ratio) + "px Jua, Pretendard, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(it.glyph, s * 0.5, s * 0.53);
+    }
+    ctx.restore();
+  }
+
+  function drawBadge(ctx, x, y, txt) {
+    ctx.save();
+    ctx.fillStyle = "#E53935";
+    ctx.beginPath();
+    ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 16px Pretendard, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(txt, x, y + 1);
+    ctx.restore();
+  }
+
+  function drawGuide() {
+    var it = currentItem();
+    if (!guideOn) {
+      gCtx.clearRect(0, 0, boardSize, boardSize);
+      return;
+    }
+    renderMask(gCtx, it, "rgba(100,116,139,0.22)", Math.round(boardSize * 0.095), true);
+  }
+
+  function clearInk() {
+    dCtx.clearRect(0, 0, boardSize, boardSize);
+    hasInk = false;
+    el("acc-bar").style.width = "0%";
+    el("acc-text").innerHTML = '가이드 선 위를 잘 따라 그릴수록 <strong>별 3개 + 황금 보물</strong> 확률이 올라가요!';
+  }
+
+  function getPos(e) {
+    var rect = drawCv.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (drawCv.width / rect.width),
+      y: (e.clientY - rect.top) * (drawCv.height / rect.height)
+    };
+  }
+
+  drawCv.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    drawCv.setPointerCapture(e.pointerId);
+    var p = getPos(e);
+    drawing = true;
+    hasInk = true;
+    lastX = p.x; lastY = p.y;
+    var w = brushBig ? Math.round(boardSize * 0.075) : Math.round(boardSize * 0.05);
+    dCtx.fillStyle = penColor;
+    dCtx.beginPath();
+    dCtx.arc(p.x, p.y, w / 2, 0, Math.PI * 2);
+    dCtx.fill();
+  });
+
+  drawCv.addEventListener("pointermove", function (e) {
+    if (!drawing) return;
+    e.preventDefault();
+    var p = getPos(e);
+    var w = brushBig ? Math.round(boardSize * 0.075) : Math.round(boardSize * 0.05);
+    dCtx.strokeStyle = penColor;
+    dCtx.lineWidth = w;
+    dCtx.lineCap = "round";
+    dCtx.lineJoin = "round";
+    dCtx.beginPath();
+    dCtx.moveTo(lastX, lastY);
+    dCtx.lineTo(p.x, p.y);
+    dCtx.stroke();
+    lastX = p.x; lastY = p.y;
+  });
+
+  function stopDraw() {
+    if (!drawing) return;
+    drawing = false;
+  }
+  drawCv.addEventListener("pointerup", stopDraw);
+  drawCv.addEventListener("pointercancel", stopDraw);
+
+  // Score drawing vs guide mask using an offscreen canvas
+  function scoreDrawing() {
+    if (!hasInk) return { stars: 0, pct: 0 };
+    var sample = 120;
+    var mCv = document.createElement("canvas");
+    var uCv = document.createElement("canvas");
+    mCv.width = uCv.width = sample;
+    mCv.height = uCv.height = sample;
+    var mCtx = mCv.getContext("2d");
+    var uCtx = uCv.getContext("2d");
+
+    // Draw scaled target mask
+    var origSize = boardSize;
+    boardSize = sample;
+    renderMask(mCtx, currentItem(), "#000", Math.round(sample * 0.14), false);
+    boardSize = origSize;
+
+    // Draw user's strokes scaled down
+    uCtx.drawImage(drawCv, 0, 0, sample, sample);
+
+    var md = mCtx.getImageData(0, 0, sample, sample).data;
+    var ud = uCtx.getImageData(0, 0, sample, sample).data;
+    var targetTotal = 0;
+    var hit = 0;
+    var inkTotal = 0;
+    for (var i = 3; i < md.length; i += 4) {
+      var isT = md[i] > 40;
+      var isU = ud[i] > 40;
+      if (isT) {
+        targetTotal += 1;
+        if (isU) hit += 1;
+      }
+      if (isU) inkTotal += 1;
+    }
+    if (inkTotal < 30 || targetTotal === 0) return { stars: 0, pct: 0 };
+    var coverage = hit / targetTotal;
+    // Slight penalty if user scribbled the entire screen blindly
+    var precision = hit / inkTotal;
+    var combined = Math.round(Math.min(100, (coverage * 0.72 + precision * 0.28) * 145));
+    var stars = combined >= 68 ? 3 : (combined >= 40 ? 2 : 1);
+    return { stars: stars, pct: Math.min(100, combined) };
+  }
+
+  function pickReward(stars, forceEpic) {
+    var pool = REWARDS.filter(function (r) {
+      if (forceEpic) return r.tier === "rare" || r.tier === "legend";
+      if (stars >= 3) return r.tier === "legend" || r.tier === "rare" || r.tier === "uncommon";
+      if (stars === 2) return r.tier === "uncommon" || r.tier === "common";
+      return r.tier === "common";
+    });
+    // Prefer an unowned item in pool for extra excitement!
+    var unowned = pool.filter(function (r) { return getDexCount(r.id) === 0; });
+    var pickFrom = unowned.length ? unowned : pool;
+    return pickFrom[Math.floor(Math.random() * pickFrom.length)];
+  }
+
+  function tierLabel(tier) {
+    if (tier === "legend") return "전설";
+    if (tier === "rare") return "에픽";
+    if (tier === "uncommon") return "레어";
+    return "일반";
+  }
+
+  function showReward(stars, pct, rw, coinGain, isChest) {
+    el("rw-icon").textContent = rw.icon;
+    el("rw-stars").textContent = isChest ? "🎁✨🎁" : ("⭐".repeat(stars) + "☆".repeat(3 - stars));
+    el("rw-title").textContent = isChest ? (rw.name + " 획득!") : (stars === 3 ? "와아! 완벽해!!" : (stars === 2 ? "정말 잘 썼어!" : "도전 성공!"));
+    var isNew = getDexCount(rw.id) === 1;
+    el("rw-msg").textContent = (isChest ? "" : ("정확도 " + pct + "% · 코인 +" + coinGain + " · ")) +
+      (isNew ? "NEW! " : "") + rw.name + " 획득!";
+    el("rw-next").textContent = isChest ? "계속 쓰기 모험! ▶" : "다음 글자 도전! ▶";
+    el("reward-banner").classList.add("open");
+    el("reward-banner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function renderHud() {
+    el("st-coins").textContent = coins;
+    el("side-coins").textContent = coins;
+    el("st-stars").textContent = totalStars();
+    el("st-dex").textContent = ownedTypes();
+  }
+
+  function renderWorlds() {
+    var box = el("worlds");
+    box.innerHTML = "";
+    WORLDS.forEach(function (w, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "world-btn" + (idx === worldIdx ? " active" : "");
+      b.innerHTML = "<span>" + w.icon + " " + w.name + "</span><small>" + w.desc + "</small>";
+      b.addEventListener("click", function () {
+        worldIdx = idx;
+        itemIdx = 0;
+        sKey("bh_world", worldIdx);
+        sKey("bh_item", itemIdx);
+        el("reward-banner").classList.remove("open");
+        renderPlay();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderStrip() {
+    var box = el("stage-strip");
+    box.innerHTML = "";
+    var w = WORLDS[worldIdx];
+    w.items.forEach(function (it, idx) {
+      var st = getStars(it.id);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "stage-chip" + (idx === itemIdx ? " active" : "");
+      b.innerHTML = '<span>' + it.glyph + '</span><span class="mini-stars">' + (st ? "⭐".repeat(st) : "· · ·") + '</span>';
+      b.addEventListener("click", function () {
+        itemIdx = idx;
+        sKey("bh_item", itemIdx);
+        el("reward-banner").classList.remove("open");
+        renderPlay();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderTarget() {
+    var it = currentItem();
+    el("target-title").textContent = it.glyph + "  " + it.name;
+    el("target-sub").textContent = it.hint;
+    var sl = el("stroke-list");
+    sl.innerHTML = "";
+    it.steps.forEach(function (s) {
+      var p = document.createElement("span");
+      p.className = "stroke-pill";
+      p.textContent = s;
+      sl.appendChild(p);
+    });
+    drawGuide();
+    clearInk();
+  }
+
+  function renderDex() {
+    var owned = ownedTypes();
+    var total = REWARDS.length;
+    el("dex-progress-txt").textContent = owned + "/" + total;
+    el("dex-progress-bar").style.width = Math.round((owned / total) * 100) + "%";
+
+    var catsBox = el("dex-cats");
+    catsBox.innerHTML = "";
+    DEX_CATS.forEach(function (cat) {
+      var cb = document.createElement("button");
+      cb.type = "button";
+      cb.className = "stage-chip" + (activeDexCat === cat.id ? " active" : "");
+      cb.style.fontSize = "13px";
+      cb.style.minHeight = "40px";
+      cb.style.minWidth = "auto";
+      cb.style.padding = "4px 12px";
+      cb.textContent = cat.label;
+      cb.addEventListener("click", function () {
+        activeDexCat = cat.id;
+        renderDex();
+      });
+      catsBox.appendChild(cb);
+    });
+
+    var box = el("dex-grid");
+    box.innerHTML = "";
+    var list = activeDexCat === "all" ? REWARDS : REWARDS.filter(function (r) { return r.cat === activeDexCat; });
+    list.forEach(function (r) {
+      var c = getDexCount(r.id);
+      var div = document.createElement("div");
+      var isShiny = r.tier === "rare" || r.tier === "legend";
+      div.className = "dex-item" + (c > 0 ? " owned" : "") + (isShiny ? " rare" : "");
+      div.innerHTML =
+        '<div class="dex-emoji">' + r.icon + '</div>' +
+        '<div class="dex-name">' + (c > 0 ? r.name : "???") + '</div>' +
+        '<div class="dex-cnt">' + (c > 0 ? (tierLabel(r.tier) + " · " + c + "개") : (tierLabel(r.tier) + (isShiny ? " · 별 3개!" : ""))) + '</div>';
+      box.appendChild(div);
+    });
+  }
+
+  function renderPlay() {
+    renderHud();
+    renderWorlds();
+    renderStrip();
+    renderTarget();
+  }
+
+  // Tabs
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+    t.addEventListener("click", function () {
+      var name = t.dataset.tab;
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
+        x.classList.toggle("active", x === t);
+      });
+      el("view-play").classList.toggle("hidden", name !== "play");
+      el("view-dex").classList.toggle("hidden", name !== "dex");
+      el("view-parent").classList.toggle("hidden", name !== "parent");
+      if (name === "dex") renderDex();
+      if (name === "play") setTimeout(resizeCanvases, 20);
+    });
+  });
+
+  // Pen selection
+  Array.prototype.forEach.call(document.querySelectorAll(".pen"), function (p) {
+    p.classList.toggle("active", p.dataset.color === penColor);
+    p.addEventListener("click", function () {
+      penColor = p.dataset.color;
+      sKey("bh_pen", penColor);
+      Array.prototype.forEach.call(document.querySelectorAll(".pen"), function (x) {
+        x.classList.toggle("active", x === p);
+      });
+    });
+  });
+
+  el("btn-guide").addEventListener("click", function () {
+    guideOn = !guideOn;
+    el("btn-guide").textContent = guideOn ? "가이드 켜짐" : "가이드 꺼짐";
+    drawGuide();
+  });
+
+  el("btn-clear").addEventListener("click", function () {
+    clearInk();
+    el("reward-banner").classList.remove("open");
+  });
+
+  el("btn-check").addEventListener("click", function () {
+    var res = scoreDrawing();
+    if (res.stars === 0) {
+      el("acc-text").textContent = "먼저 글자를 따라 써본 뒤 눌러주세요!";
+      return;
+    }
+    el("acc-bar").style.width = res.pct + "%";
+    el("acc-text").innerHTML = "정확도 <strong>" + res.pct + "%</strong> · 별 " + res.stars + "개!";
+    var it = currentItem();
+    setStars(it.id, res.stars);
+    var coinGain = res.stars * 10;
+    coins += coinGain;
+    sKey("bh_coins", coins);
+    var rw = pickReward(res.stars);
+    addDex(rw.id);
+    if (res.stars >= 3) sfxWin(); else sfxCoin();
+    renderHud();
+    renderStrip();
+    showReward(res.stars, res.pct, rw, coinGain, false);
+  });
+
+  var randomMode = false;
+
+  function pickRandom(scope) {
+    var wordWorldIdxs = [];
+    WORLDS.forEach(function (w, i) {
+      if (scope === "all" || w.id === "nature" || w.id === "life" || w.id === "food" || w.id === "batchim") {
+        wordWorldIdxs.push(i);
+      }
+    });
+    if (!wordWorldIdxs.length) wordWorldIdxs = [0];
+    var cand = [];
+    wordWorldIdxs.forEach(function (wi) {
+      WORLDS[wi].items.forEach(function (it, ii) {
+        if (!(wi === worldIdx && ii === itemIdx)) cand.push([wi, ii]);
+      });
+    });
+    if (!cand.length) return;
+    var pick = cand[Math.floor(Math.random() * cand.length)];
+    worldIdx = pick[0];
+    itemIdx = pick[1];
+    sKey("bh_world", worldIdx);
+    sKey("bh_item", itemIdx);
+    el("reward-banner").classList.remove("open");
+    renderPlay();
+  }
+
+  el("btn-rand-word").addEventListener("click", function () {
+    randomMode = "word";
+    pickRandom("word");
+  });
+  el("btn-rand-all").addEventListener("click", function () {
+    randomMode = "all";
+    pickRandom("all");
+  });
+
+  el("rw-next").addEventListener("click", function () {
+    if (randomMode) {
+      pickRandom(randomMode);
+      return;
+    }
+    el("reward-banner").classList.remove("open");
+    var w = WORLDS[worldIdx];
+    if (itemIdx < w.items.length - 1) {
+      itemIdx += 1;
+    } else if (worldIdx < WORLDS.length - 1) {
+      worldIdx += 1;
+      itemIdx = 0;
+    } else {
+      itemIdx = 0;
+    }
+    sKey("bh_world", worldIdx);
+    sKey("bh_item", itemIdx);
+    renderPlay();
+  });
+
+  el("btn-chest").addEventListener("click", function () {
+    if (coins < 30) {
+      el("chest-msg").textContent = "코인이 " + (30 - coins) + "개 더 필요해요!";
+      return;
+    }
+    coins -= 30;
+    sKey("bh_coins", coins);
+    el("chest-msg").textContent = "";
+    var rw = pickReward(2, false);
+    addDex(rw.id);
+    sfxWin();
+    renderHud();
+    showReward(2, 100, rw, 0, true);
+  });
+
+  el("btn-chest-epic").addEventListener("click", function () {
+    if (coins < 80) {
+      el("chest-msg").textContent = "전설 상자는 코인이 " + (80 - coins) + "개 더 필요해요!";
+      return;
+    }
+    coins -= 80;
+    sKey("bh_coins", coins);
+    el("chest-msg").textContent = "";
+    var rw = pickReward(3, true);
+    addDex(rw.id);
+    sfxWin();
+    renderHud();
+    showReward(3, 100, rw, 0, true);
+  });
+
+  // Parent settings
+  el("btn-sfx").textContent = sfxOn ? "켜짐" : "꺼짐";
+  el("btn-sfx").addEventListener("click", function () {
+    sfxOn = !sfxOn;
+    sKey("bh_sfx", sfxOn ? "1" : "0");
+    el("btn-sfx").textContent = sfxOn ? "켜짐" : "꺼짐";
+    if (sfxOn) sfxCoin();
+  });
+
+  el("btn-brush").textContent = brushBig ? "굵게" : "보통";
+  el("btn-brush").addEventListener("click", function () {
+    brushBig = !brushBig;
+    sKey("bh_brush", brushBig ? "1" : "0");
+    el("btn-brush").textContent = brushBig ? "굵게" : "보통";
+  });
+
+  el("btn-wipe-open").addEventListener("click", function () {
+    el("confirm-wipe").classList.add("open");
+  });
+  el("btn-wipe-no").addEventListener("click", function () {
+    el("confirm-wipe").classList.remove("open");
+  });
+  el("btn-wipe-yes").addEventListener("click", function () {
+    coins = 0; worldIdx = 0; itemIdx = 0;
+    sKey("bh_coins", 0);
+    sKey("bh_world", 0);
+    sKey("bh_item", 0);
+    WORLDS.forEach(function (w) { w.items.forEach(function (it) { sKey("bh_star_" + it.id, 0); }); });
+    REWARDS.forEach(function (r) { sKey("bh_dex_" + r.id, 0); });
+    el("confirm-wipe").classList.remove("open");
+    renderPlay();
+  });
+
+  window.addEventListener("resize", resizeCanvases);
+  renderPlay();
+  setTimeout(resizeCanvases, 30);
+})();
+</script>
+</body>
+</html>
