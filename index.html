@@ -4927,763 +4927,763 @@
 ];
 
   // 72 collectible rewards across 4 themed collections
-  var DEX_CATS = [{"id": "all", "label": "전체"}, {"id": "hero", "label": "🎮 영웅·캐릭터"}, {"id": "block", "label": "🧱 블록·광물"}, {"id": "tool", "label": "⛏️ 도구·장비"}, {"id": "mob", "label": "🐾 친구·몬스터"}, {"id": "kingdom", "label": "🍄 점프 왕국"}];
+  var DEX_CATS = [{"id": "all", "label": "전체 (108)"}, {"id": "m_char", "label": "🍄 마리오 캐릭터"}, {"id": "m_item", "label": "⭐ 마리오 아이템"}, {"id": "mc_char", "label": "🧑‍🌾 마크 캐릭터"}, {"id": "mc_item", "label": "💎 마크 아이템"}];
   var activeDexCat = "all";
   var REWARDS = [
   {
-    "id": "h_redcap",
-    "cat": "hero",
+    "id": "mc_mario",
+    "cat": "m_char",
     "icon": "🔴",
-    "name": "빨간 모자 배관공",
+    "name": "마리오",
     "tier": "legend"
   },
   {
-    "id": "h_greencap",
-    "cat": "hero",
+    "id": "mc_luigi",
+    "cat": "m_char",
     "icon": "🟢",
-    "name": "초록 모자 동생",
+    "name": "루이지",
     "tier": "rare"
   },
   {
-    "id": "h_princess",
-    "cat": "hero",
+    "id": "mc_peach",
+    "cat": "m_char",
     "icon": "👸",
-    "name": "복숭아 왕국 공주",
+    "name": "피치 공주",
     "tier": "legend"
   },
   {
-    "id": "h_daisy",
-    "cat": "hero",
+    "id": "mc_daisy",
+    "cat": "m_char",
     "icon": "🌼",
-    "name": "해바라기 공주",
+    "name": "데이지 공주",
     "tier": "rare"
   },
   {
-    "id": "h_dino",
-    "cat": "hero",
+    "id": "mc_yoshi",
+    "cat": "m_char",
     "icon": "🦖",
-    "name": "초록 아기 공룡",
+    "name": "요시",
     "tier": "legend"
   },
   {
-    "id": "h_toad",
-    "cat": "hero",
+    "id": "mc_toad",
+    "cat": "m_char",
     "icon": "🍄",
-    "name": "버섯 수호대원",
+    "name": "키노피오",
     "tier": "common"
   },
   {
-    "id": "h_toadette",
-    "cat": "hero",
+    "id": "mc_toadette",
+    "cat": "m_char",
     "icon": "🎀",
-    "name": "분홍 버섯 대장",
+    "name": "키노피코",
     "tier": "uncommon"
   },
   {
-    "id": "h_turtleking",
-    "cat": "hero",
+    "id": "mc_bowser",
+    "cat": "m_char",
     "icon": "🐢",
-    "name": "불꽃 거북 대왕",
+    "name": "쿠파",
     "tier": "legend"
   },
   {
-    "id": "h_jr",
-    "cat": "hero",
+    "id": "mc_bowserjr",
+    "cat": "m_char",
     "icon": "😈",
-    "name": "꼬마 거북 왕자",
+    "name": "쿠파주니어",
     "tier": "rare"
   },
   {
-    "id": "h_wario",
-    "cat": "hero",
+    "id": "mc_wario",
+    "cat": "m_char",
     "icon": "🟡",
-    "name": "노란 모자 대장",
+    "name": "와리오",
     "tier": "uncommon"
   },
   {
-    "id": "h_waluigi",
-    "cat": "hero",
+    "id": "mc_waluigi",
+    "cat": "m_char",
     "icon": "🟣",
-    "name": "보라 키다리 라이벌",
+    "name": "와루이지",
     "tier": "uncommon"
   },
   {
-    "id": "h_dk",
-    "cat": "hero",
+    "id": "mc_dk",
+    "cat": "m_char",
     "icon": "🦍",
-    "name": "바나나 고릴라",
+    "name": "동키콩",
     "tier": "rare"
   },
   {
-    "id": "h_ghost",
-    "cat": "hero",
+    "id": "mc_diddy",
+    "cat": "m_char",
+    "icon": "🐒",
+    "name": "디디콩",
+    "tier": "uncommon"
+  },
+  {
+    "id": "mc_rosalina",
+    "cat": "m_char",
+    "icon": "✨",
+    "name": "로젤리나",
+    "tier": "legend"
+  },
+  {
+    "id": "mc_luma",
+    "cat": "m_char",
+    "icon": "🌟",
+    "name": "치코",
+    "tier": "rare"
+  },
+  {
+    "id": "mc_boo",
+    "cat": "m_char",
     "icon": "👻",
-    "name": "부끄 유령 친구",
+    "name": "부끄부끄",
     "tier": "uncommon"
   },
   {
-    "id": "h_bomb",
-    "cat": "hero",
-    "icon": "💣",
-    "name": "둥글 폭탄 병사",
+    "id": "mc_goomba",
+    "cat": "m_char",
+    "icon": "🟤",
+    "name": "굼바",
     "tier": "common"
   },
   {
-    "id": "h_piranha",
-    "cat": "hero",
-    "icon": "🌺",
-    "name": "파이프 꽃 몬스터",
+    "id": "mc_koopa",
+    "cat": "m_char",
+    "icon": "🐚",
+    "name": "엉금엉금",
     "tier": "common"
   },
   {
-    "id": "h_shyguy",
-    "cat": "hero",
-    "icon": "🎭",
-    "name": "가면 꼬마 병사",
-    "tier": "common"
-  },
-  {
-    "id": "h_bullet",
-    "cat": "hero",
-    "icon": "🚀",
-    "name": "슝슝 총알 로켓",
-    "tier": "uncommon"
-  },
-  {
-    "id": "h_starboy",
-    "cat": "hero",
-    "icon": "🌠",
-    "name": "우주 별 요정",
-    "tier": "rare"
-  },
-  {
-    "id": "h_steve",
-    "cat": "hero",
-    "icon": "🧑‍🌾",
-    "name": "네모 모험가",
-    "tier": "legend"
-  },
-  {
-    "id": "h_alex",
-    "cat": "hero",
-    "icon": "👩‍🔧",
-    "name": "초록 옷 탐험가",
-    "tier": "rare"
-  },
-  {
-    "id": "h_villager",
-    "cat": "hero",
-    "icon": "👨‍🌾",
-    "name": "거래하는 마을주민",
-    "tier": "common"
-  },
-  {
-    "id": "h_wandering",
-    "cat": "hero",
-    "icon": "🧳",
-    "name": "떠돌이 상인",
-    "tier": "uncommon"
-  },
-  {
-    "id": "h_knight",
-    "cat": "hero",
-    "icon": "⚔️",
-    "name": "다이아 기사",
-    "tier": "legend"
-  },
-  {
-    "id": "h_archer",
-    "cat": "hero",
-    "icon": "🧝",
-    "name": "숲속 명사수",
-    "tier": "uncommon"
-  },
-  {
-    "id": "h_snow",
-    "cat": "hero",
-    "icon": "⛄",
-    "name": "눈사람 수호자",
-    "tier": "common"
-  },
-  {
-    "id": "h_axolotl",
-    "cat": "hero",
-    "icon": "🦎",
-    "name": "분홍 물 도롱뇽",
-    "tier": "rare"
-  },
-  {
-    "id": "h_allay",
-    "cat": "hero",
-    "icon": "🧚",
-    "name": "파랑 날개 요정",
-    "tier": "rare"
-  },
-  {
-    "id": "h_enderman",
-    "cat": "hero",
-    "icon": "🖤",
-    "name": "순간이동 거인",
-    "tier": "rare"
-  },
-  {
-    "id": "h_warden",
-    "cat": "hero",
-    "icon": "🧿",
-    "name": "깊은 어둠 파수꾼",
-    "tier": "legend"
-  },
-  {
-    "id": "h_wither",
-    "cat": "hero",
-    "icon": "🌑",
-    "name": "삼두 그림자 보스",
-    "tier": "legend"
-  },
-  {
-    "id": "h_ghast",
-    "cat": "hero",
-    "icon": "🌫️",
-    "name": "하얀 하늘 유령",
-    "tier": "uncommon"
-  },
-  {
-    "id": "h_blaze",
-    "cat": "hero",
-    "icon": "☄️",
-    "name": "황금 불꽃 정령",
-    "tier": "rare"
-  },
-  {
-    "id": "h_witch",
-    "cat": "hero",
-    "icon": "🧙",
-    "name": "포션 마녀",
-    "tier": "uncommon"
-  },
-  {
-    "id": "h_piglin",
-    "cat": "hero",
-    "icon": "🐗",
-    "name": "황금 돼지 전사",
-    "tier": "common"
-  },
-  {
-    "id": "h_turtle",
-    "cat": "hero",
-    "icon": "🐢",
-    "name": "바다 초록 거북이",
-    "tier": "common"
-  },
-  {
-    "id": "h_hero",
-    "cat": "hero",
-    "icon": "🏆",
-    "name": "전설의 한글 영웅",
-    "tier": "legend"
-  },
-  {
-    "id": "dirt",
-    "cat": "block",
-    "icon": "🟫",
-    "name": "흙 블록",
-    "tier": "common"
-  },
-  {
-    "id": "grass",
-    "cat": "block",
-    "icon": "🟩",
-    "name": "잔디 블록",
-    "tier": "common"
-  },
-  {
-    "id": "wood",
-    "cat": "block",
-    "icon": "🪵",
-    "name": "참나무 블록",
-    "tier": "common"
-  },
-  {
-    "id": "birch",
-    "cat": "block",
-    "icon": "🤍",
-    "name": "자작나무",
-    "tier": "common"
-  },
-  {
-    "id": "stone",
-    "cat": "block",
-    "icon": "🪨",
-    "name": "조약돌",
-    "tier": "common"
-  },
-  {
-    "id": "sand",
-    "cat": "block",
-    "icon": "🏖️",
-    "name": "모래 블록",
-    "tier": "common"
-  },
-  {
-    "id": "glass",
-    "cat": "block",
-    "icon": "🪟",
-    "name": "투명 유리",
-    "tier": "common"
-  },
-  {
-    "id": "brick",
-    "cat": "block",
-    "icon": "🧱",
-    "name": "벽돌 블록",
-    "tier": "common"
-  },
-  {
-    "id": "coal",
-    "cat": "block",
-    "icon": "⬛",
-    "name": "석탄 조각",
-    "tier": "common"
-  },
-  {
-    "id": "copper",
-    "cat": "block",
-    "icon": "🟠",
-    "name": "구리 광석",
-    "tier": "uncommon"
-  },
-  {
-    "id": "iron",
-    "cat": "block",
-    "icon": "⚙️",
-    "name": "철 주괴",
-    "tier": "uncommon"
-  },
-  {
-    "id": "lapis",
-    "cat": "block",
-    "icon": "🔵",
-    "name": "청금석",
-    "tier": "uncommon"
-  },
-  {
-    "id": "redstone",
-    "cat": "block",
-    "icon": "🔴",
-    "name": "레드스톤",
-    "tier": "uncommon"
-  },
-  {
-    "id": "gold",
-    "cat": "block",
-    "icon": "🟨",
-    "name": "금 블록",
-    "tier": "uncommon"
-  },
-  {
-    "id": "obsidian",
-    "cat": "block",
-    "icon": "🟪",
-    "name": "흑요석",
-    "tier": "rare"
-  },
-  {
-    "id": "emerald",
-    "cat": "block",
-    "icon": "💚",
-    "name": "에메랄드",
-    "tier": "rare"
-  },
-  {
-    "id": "diamond",
-    "cat": "block",
-    "icon": "💎",
-    "name": "다이아몬드",
-    "tier": "rare"
-  },
-  {
-    "id": "netherite",
-    "cat": "block",
-    "icon": "🖤",
-    "name": "네더라이트",
-    "tier": "legend"
-  },
-  {
-    "id": "t_wpick",
-    "cat": "tool",
-    "icon": "🪵",
-    "name": "나무 곡괭이",
-    "tier": "common"
-  },
-  {
-    "id": "t_spick",
-    "cat": "tool",
-    "icon": "🪨",
-    "name": "돌 곡괭이",
-    "tier": "common"
-  },
-  {
-    "id": "t_torch",
-    "cat": "tool",
-    "icon": "🕯️",
-    "name": "횃불",
-    "tier": "common"
-  },
-  {
-    "id": "t_bucket",
-    "cat": "tool",
-    "icon": "🪣",
-    "name": "물 양동이",
-    "tier": "common"
-  },
-  {
-    "id": "t_bed",
-    "cat": "tool",
-    "icon": "🛏️",
-    "name": "모험 침대",
-    "tier": "common"
-  },
-  {
-    "id": "t_ipick",
-    "cat": "tool",
-    "icon": "⛏️",
-    "name": "철 곡괭이",
-    "tier": "uncommon"
-  },
-  {
-    "id": "t_sword",
-    "cat": "tool",
-    "icon": "🗡️",
-    "name": "철 검",
-    "tier": "uncommon"
-  },
-  {
-    "id": "t_shield",
-    "cat": "tool",
-    "icon": "🛡️",
-    "name": "튼튼 방패",
-    "tier": "uncommon"
-  },
-  {
-    "id": "t_bow",
-    "cat": "tool",
-    "icon": "🏹",
-    "name": "활과 화살",
-    "tier": "uncommon"
-  },
-  {
-    "id": "t_rod",
-    "cat": "tool",
-    "icon": "🎣",
-    "name": "낚싯대",
-    "tier": "uncommon"
-  },
-  {
-    "id": "t_compass",
-    "cat": "tool",
-    "icon": "🧭",
-    "name": "탐험 나침반",
-    "tier": "uncommon"
-  },
-  {
-    "id": "t_clock",
-    "cat": "tool",
-    "icon": "🕰️",
-    "name": "황금 시계",
-    "tier": "rare"
-  },
-  {
-    "id": "t_lantern",
-    "cat": "tool",
-    "icon": "🏮",
-    "name": "영혼 랜턴",
-    "tier": "rare"
-  },
-  {
-    "id": "t_anvil",
-    "cat": "tool",
+    "id": "mc_hammer",
+    "cat": "m_char",
     "icon": "🔨",
-    "name": "대장간 모루",
-    "tier": "rare"
-  },
-  {
-    "id": "t_book",
-    "cat": "tool",
-    "icon": "📖",
-    "name": "마법 인챈트북",
-    "tier": "rare"
-  },
-  {
-    "id": "t_elytra",
-    "cat": "tool",
-    "icon": "🪽",
-    "name": "하늘 겉날개",
-    "tier": "legend"
-  },
-  {
-    "id": "t_trident",
-    "cat": "tool",
-    "icon": "🔱",
-    "name": "바다 삼지창",
-    "tier": "legend"
-  },
-  {
-    "id": "t_dpick",
-    "cat": "tool",
-    "icon": "💠",
-    "name": "다이아 곡괭이",
-    "tier": "legend"
-  },
-  {
-    "id": "m_pig",
-    "cat": "mob",
-    "icon": "🐷",
-    "name": "아기 돼지",
-    "tier": "common"
-  },
-  {
-    "id": "m_sheep",
-    "cat": "mob",
-    "icon": "🐑",
-    "name": "폭신 양",
-    "tier": "common"
-  },
-  {
-    "id": "m_cow",
-    "cat": "mob",
-    "icon": "🐮",
-    "name": "얼룩 젖소",
-    "tier": "common"
-  },
-  {
-    "id": "m_chick",
-    "cat": "mob",
-    "icon": "🐔",
-    "name": "꼬꼬 닭",
-    "tier": "common"
-  },
-  {
-    "id": "m_rabbit",
-    "cat": "mob",
-    "icon": "🐰",
-    "name": "깡충 토끼",
-    "tier": "common"
-  },
-  {
-    "id": "m_bee",
-    "cat": "mob",
-    "icon": "🐝",
-    "name": "윙윙 꿀벌",
-    "tier": "common"
-  },
-  {
-    "id": "m_fox",
-    "cat": "mob",
-    "icon": "🦊",
-    "name": "숲속 여우",
+    "name": "해머브러스",
     "tier": "uncommon"
   },
   {
-    "id": "m_panda",
-    "cat": "mob",
-    "icon": "🐼",
-    "name": "대나무 판다",
+    "id": "mc_bobomb",
+    "cat": "m_char",
+    "icon": "💣",
+    "name": "폭탄병",
+    "tier": "common"
+  },
+  {
+    "id": "mc_piranha",
+    "cat": "m_char",
+    "icon": "🌺",
+    "name": "뻐끔플라워",
+    "tier": "common"
+  },
+  {
+    "id": "mc_shyguy",
+    "cat": "m_char",
+    "icon": "🎭",
+    "name": "헤이호",
+    "tier": "common"
+  },
+  {
+    "id": "mc_bullet",
+    "cat": "m_char",
+    "icon": "🚀",
+    "name": "킬러",
     "tier": "uncommon"
   },
   {
-    "id": "m_wolf",
-    "cat": "mob",
-    "icon": "🐺",
-    "name": "용감한 늑대",
+    "id": "mc_birdo",
+    "cat": "m_char",
+    "icon": "💗",
+    "name": "캐서린",
     "tier": "uncommon"
   },
   {
-    "id": "m_cat",
-    "cat": "mob",
-    "icon": "🐱",
-    "name": "마을 고양이",
-    "tier": "uncommon"
-  },
-  {
-    "id": "m_dolphin",
-    "cat": "mob",
-    "icon": "🐬",
-    "name": "바다 돌고래",
-    "tier": "uncommon"
-  },
-  {
-    "id": "m_slime",
-    "cat": "mob",
-    "icon": "🟢",
-    "name": "통통 슬라임",
-    "tier": "uncommon"
-  },
-  {
-    "id": "m_zombie",
-    "cat": "mob",
-    "icon": "🧟",
-    "name": "꼬마 좀비",
+    "id": "mc_kingbob",
+    "cat": "m_char",
+    "icon": "👑",
+    "name": "킹폭탄",
     "tier": "rare"
   },
   {
-    "id": "m_skel",
-    "cat": "mob",
-    "icon": "💀",
-    "name": "활 스켈레톤",
+    "id": "mc_kingboo",
+    "cat": "m_char",
+    "icon": "👻",
+    "name": "킹부끄",
     "tier": "rare"
   },
   {
-    "id": "m_spider",
-    "cat": "mob",
-    "icon": "🕷️",
-    "name": "동굴 거미",
+    "id": "mc_kamek",
+    "cat": "m_char",
+    "icon": "🧙",
+    "name": "마귀",
     "tier": "rare"
   },
   {
-    "id": "m_creeper",
-    "cat": "mob",
-    "icon": "🧨",
-    "name": "초록 폭탄몬",
-    "tier": "rare"
-  },
-  {
-    "id": "m_golem",
-    "cat": "mob",
-    "icon": "🤖",
-    "name": "철 골렘",
-    "tier": "legend"
-  },
-  {
-    "id": "m_dragon",
-    "cat": "mob",
-    "icon": "🐉",
-    "name": "끝판 드래곤",
-    "tier": "legend"
-  },
-  {
-    "id": "k_coin",
-    "cat": "kingdom",
-    "icon": "🪙",
-    "name": "황금 코인",
-    "tier": "common"
-  },
-  {
-    "id": "k_qbox",
-    "cat": "kingdom",
-    "icon": "❓",
-    "name": "물음표 상자",
-    "tier": "common"
-  },
-  {
-    "id": "k_brick",
-    "cat": "kingdom",
-    "icon": "🟧",
-    "name": "점프 벽돌",
-    "tier": "common"
-  },
-  {
-    "id": "k_pipe",
-    "cat": "kingdom",
-    "icon": "🟩",
-    "name": "초록 파이프",
-    "tier": "common"
-  },
-  {
-    "id": "k_cloud",
-    "cat": "kingdom",
-    "icon": "☁️",
-    "name": "폭신 구름",
-    "tier": "common"
-  },
-  {
-    "id": "k_cherry",
-    "cat": "kingdom",
-    "icon": "🍒",
-    "name": "더블 체리",
-    "tier": "common"
-  },
-  {
-    "id": "k_mush",
-    "cat": "kingdom",
+    "id": "mi_smush",
+    "cat": "m_item",
     "icon": "🍄",
-    "name": "커지는 버섯",
-    "tier": "uncommon"
+    "name": "슈퍼 버섯",
+    "tier": "common"
   },
   {
-    "id": "k_1up",
-    "cat": "kingdom",
+    "id": "mi_1up",
+    "cat": "m_item",
     "icon": "🍀",
-    "name": "행운 1UP 버섯",
+    "name": "1UP 버섯",
     "tier": "uncommon"
   },
   {
-    "id": "k_egg",
-    "cat": "kingdom",
-    "icon": "🥚",
-    "name": "알록달록 알",
-    "tier": "uncommon"
+    "id": "mi_fire",
+    "cat": "m_item",
+    "icon": "🔥",
+    "name": "파이어 플라워",
+    "tier": "rare"
   },
   {
-    "id": "k_shell",
-    "cat": "kingdom",
-    "icon": "🐢",
-    "name": "등껍질 스피드",
-    "tier": "uncommon"
+    "id": "mi_ice",
+    "cat": "m_item",
+    "icon": "❄️",
+    "name": "아이스 플라워",
+    "tier": "rare"
   },
   {
-    "id": "k_leaf",
-    "cat": "kingdom",
+    "id": "mi_star",
+    "cat": "m_item",
+    "icon": "⭐",
+    "name": "슈퍼 스타",
+    "tier": "legend"
+  },
+  {
+    "id": "mi_leaf",
+    "cat": "m_item",
     "icon": "🍂",
     "name": "너구리 나뭇잎",
     "tier": "uncommon"
   },
   {
-    "id": "k_bell",
-    "cat": "kingdom",
+    "id": "mi_bell",
+    "cat": "m_item",
     "icon": "🔔",
     "name": "고양이 방울",
+    "tier": "rare"
+  },
+  {
+    "id": "mi_prop",
+    "cat": "m_item",
+    "icon": "🚁",
+    "name": "프로펠러 버섯",
     "tier": "uncommon"
   },
   {
-    "id": "k_fire",
-    "cat": "kingdom",
-    "icon": "🔥",
-    "name": "불꽃 파워",
+    "id": "mi_peng",
+    "cat": "m_item",
+    "icon": "🐧",
+    "name": "펭귄 슈트",
+    "tier": "uncommon"
+  },
+  {
+    "id": "mi_frog",
+    "cat": "m_item",
+    "icon": "🐸",
+    "name": "개구리 슈트",
+    "tier": "uncommon"
+  },
+  {
+    "id": "mi_mega",
+    "cat": "m_item",
+    "icon": "🟠",
+    "name": "거대 버섯",
     "tier": "rare"
   },
   {
-    "id": "k_ice",
-    "cat": "kingdom",
-    "icon": "❄️",
-    "name": "얼음 파워",
+    "id": "mi_mini",
+    "cat": "m_item",
+    "icon": "🔵",
+    "name": "미니 버섯",
+    "tier": "common"
+  },
+  {
+    "id": "mi_cherry",
+    "cat": "m_item",
+    "icon": "🍒",
+    "name": "더블 체리",
+    "tier": "common"
+  },
+  {
+    "id": "mi_coin",
+    "cat": "m_item",
+    "icon": "🪙",
+    "name": "코인",
+    "tier": "common"
+  },
+  {
+    "id": "mi_gcoin",
+    "cat": "m_item",
+    "icon": "💰",
+    "name": "황금 코인",
+    "tier": "uncommon"
+  },
+  {
+    "id": "mi_scoin",
+    "cat": "m_item",
+    "icon": "🏅",
+    "name": "스타 코인",
     "tier": "rare"
   },
   {
-    "id": "k_kart",
-    "cat": "kingdom",
+    "id": "mi_qbox",
+    "cat": "m_item",
+    "icon": "❓",
+    "name": "물음표 블록",
+    "tier": "common"
+  },
+  {
+    "id": "mi_brick",
+    "cat": "m_item",
+    "icon": "🧱",
+    "name": "벽돌 블록",
+    "tier": "common"
+  },
+  {
+    "id": "mi_pipe",
+    "cat": "m_item",
+    "icon": "🟩",
+    "name": "초록 토관",
+    "tier": "common"
+  },
+  {
+    "id": "mi_shell",
+    "cat": "m_item",
+    "icon": "🐢",
+    "name": "초록 등껍질",
+    "tier": "common"
+  },
+  {
+    "id": "mi_egg",
+    "cat": "m_item",
+    "icon": "🥚",
+    "name": "요시 알",
+    "tier": "uncommon"
+  },
+  {
+    "id": "mi_kart",
+    "cat": "m_item",
     "icon": "🏎️",
-    "name": "번개 카트",
+    "name": "마리오 카트",
     "tier": "rare"
   },
   {
-    "id": "k_flag",
-    "cat": "kingdom",
-    "icon": "🚩",
-    "name": "골인 깃발",
+    "id": "mi_bolt",
+    "cat": "m_item",
+    "icon": "⚡",
+    "name": "번개",
     "tier": "rare"
   },
   {
-    "id": "k_star",
-    "cat": "kingdom",
-    "icon": "🌟",
-    "name": "무적 슈퍼 별",
+    "id": "mi_banana",
+    "cat": "m_item",
+    "icon": "🍌",
+    "name": "바나나 껍질",
+    "tier": "common"
+  },
+  {
+    "id": "mi_rshell",
+    "cat": "m_item",
+    "icon": "🔴",
+    "name": "붉은 등껍질",
+    "tier": "uncommon"
+  },
+  {
+    "id": "mi_bshell",
+    "cat": "m_item",
+    "icon": "💠",
+    "name": "가시돌이 등껍질",
     "tier": "legend"
   },
   {
-    "id": "k_crown",
-    "cat": "kingdom",
-    "icon": "👑",
-    "name": "한글 마스터 왕관",
+    "id": "mi_flag",
+    "cat": "m_item",
+    "icon": "🚩",
+    "name": "골 깃발",
+    "tier": "legend"
+  },
+  {
+    "id": "nk_steve",
+    "cat": "mc_char",
+    "icon": "🧑‍🌾",
+    "name": "스티브",
+    "tier": "legend"
+  },
+  {
+    "id": "nk_alex",
+    "cat": "mc_char",
+    "icon": "👩‍🔧",
+    "name": "알렉스",
+    "tier": "rare"
+  },
+  {
+    "id": "nk_creeper",
+    "cat": "mc_char",
+    "icon": "🧨",
+    "name": "크리퍼",
+    "tier": "legend"
+  },
+  {
+    "id": "nk_enderman",
+    "cat": "mc_char",
+    "icon": "🖤",
+    "name": "엔더맨",
+    "tier": "rare"
+  },
+  {
+    "id": "nk_zombie",
+    "cat": "mc_char",
+    "icon": "🧟",
+    "name": "좀비",
+    "tier": "common"
+  },
+  {
+    "id": "nk_skel",
+    "cat": "mc_char",
+    "icon": "💀",
+    "name": "스켈레톤",
+    "tier": "common"
+  },
+  {
+    "id": "nk_spider",
+    "cat": "mc_char",
+    "icon": "🕷️",
+    "name": "거미",
+    "tier": "common"
+  },
+  {
+    "id": "nk_dragon",
+    "cat": "mc_char",
+    "icon": "🐉",
+    "name": "엔더 드래곤",
+    "tier": "legend"
+  },
+  {
+    "id": "nk_wither",
+    "cat": "mc_char",
+    "icon": "🌑",
+    "name": "위더",
+    "tier": "legend"
+  },
+  {
+    "id": "nk_warden",
+    "cat": "mc_char",
+    "icon": "🧿",
+    "name": "워든",
+    "tier": "legend"
+  },
+  {
+    "id": "nk_irongolem",
+    "cat": "mc_char",
+    "icon": "🤖",
+    "name": "철 골렘",
+    "tier": "rare"
+  },
+  {
+    "id": "nk_snowgolem",
+    "cat": "mc_char",
+    "icon": "⛄",
+    "name": "눈 골렘",
+    "tier": "common"
+  },
+  {
+    "id": "nk_villager",
+    "cat": "mc_char",
+    "icon": "👨‍🌾",
+    "name": "주민",
+    "tier": "common"
+  },
+  {
+    "id": "nk_trader",
+    "cat": "mc_char",
+    "icon": "🧳",
+    "name": "떠돌이 상인",
+    "tier": "uncommon"
+  },
+  {
+    "id": "nk_piglin",
+    "cat": "mc_char",
+    "icon": "🐗",
+    "name": "피글린",
+    "tier": "uncommon"
+  },
+  {
+    "id": "nk_ghast",
+    "cat": "mc_char",
+    "icon": "🌫️",
+    "name": "가스트",
+    "tier": "rare"
+  },
+  {
+    "id": "nk_blaze",
+    "cat": "mc_char",
+    "icon": "☄️",
+    "name": "블레이즈",
+    "tier": "rare"
+  },
+  {
+    "id": "nk_slime",
+    "cat": "mc_char",
+    "icon": "🟢",
+    "name": "슬라임",
+    "tier": "common"
+  },
+  {
+    "id": "nk_witch",
+    "cat": "mc_char",
+    "icon": "🧙",
+    "name": "마녀",
+    "tier": "uncommon"
+  },
+  {
+    "id": "nk_axolotl",
+    "cat": "mc_char",
+    "icon": "🦎",
+    "name": "아홀로틀",
+    "tier": "rare"
+  },
+  {
+    "id": "nk_allay",
+    "cat": "mc_char",
+    "icon": "🧚",
+    "name": "알레이",
+    "tier": "rare"
+  },
+  {
+    "id": "nk_fox",
+    "cat": "mc_char",
+    "icon": "🦊",
+    "name": "여우",
+    "tier": "uncommon"
+  },
+  {
+    "id": "nk_panda",
+    "cat": "mc_char",
+    "icon": "🐼",
+    "name": "판다",
+    "tier": "uncommon"
+  },
+  {
+    "id": "nk_wolf",
+    "cat": "mc_char",
+    "icon": "🐺",
+    "name": "늑대",
+    "tier": "uncommon"
+  },
+  {
+    "id": "nk_dolphin",
+    "cat": "mc_char",
+    "icon": "🐬",
+    "name": "돌고래",
+    "tier": "uncommon"
+  },
+  {
+    "id": "nk_bee",
+    "cat": "mc_char",
+    "icon": "🐝",
+    "name": "꿀벌",
+    "tier": "common"
+  },
+  {
+    "id": "nk_sheep",
+    "cat": "mc_char",
+    "icon": "🐑",
+    "name": "양",
+    "tier": "common"
+  },
+  {
+    "id": "ni_dsword",
+    "cat": "mc_item",
+    "icon": "🗡️",
+    "name": "다이아몬드 검",
+    "tier": "rare"
+  },
+  {
+    "id": "ni_nsword",
+    "cat": "mc_item",
+    "icon": "⚔️",
+    "name": "네더라이트 검",
+    "tier": "legend"
+  },
+  {
+    "id": "ni_dpick",
+    "cat": "mc_item",
+    "icon": "⛏️",
+    "name": "다이아몬드 곡괭이",
+    "tier": "rare"
+  },
+  {
+    "id": "ni_npick",
+    "cat": "mc_item",
+    "icon": "💠",
+    "name": "네더라이트 곡괭이",
+    "tier": "legend"
+  },
+  {
+    "id": "ni_ipick",
+    "cat": "mc_item",
+    "icon": "🔧",
+    "name": "철 곡괭이",
+    "tier": "common"
+  },
+  {
+    "id": "ni_gpick",
+    "cat": "mc_item",
+    "icon": "🟨",
+    "name": "금 곡괭이",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ni_darmor",
+    "cat": "mc_item",
+    "icon": "🦺",
+    "name": "다이아몬드 갑옷",
+    "tier": "rare"
+  },
+  {
+    "id": "ni_elytra",
+    "cat": "mc_item",
+    "icon": "🪽",
+    "name": "겉날개",
+    "tier": "legend"
+  },
+  {
+    "id": "ni_trident",
+    "cat": "mc_item",
+    "icon": "🔱",
+    "name": "삼지창",
+    "tier": "legend"
+  },
+  {
+    "id": "ni_shield",
+    "cat": "mc_item",
+    "icon": "🛡️",
+    "name": "방패",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ni_bow",
+    "cat": "mc_item",
+    "icon": "🏹",
+    "name": "활과 화살",
+    "tier": "common"
+  },
+  {
+    "id": "ni_tnt",
+    "cat": "mc_item",
+    "icon": "💥",
+    "name": "TNT",
+    "tier": "rare"
+  },
+  {
+    "id": "ni_diamond",
+    "cat": "mc_item",
+    "icon": "💎",
+    "name": "다이아몬드",
+    "tier": "rare"
+  },
+  {
+    "id": "ni_emerald",
+    "cat": "mc_item",
+    "icon": "💚",
+    "name": "에메랄드",
+    "tier": "rare"
+  },
+  {
+    "id": "ni_netherite",
+    "cat": "mc_item",
+    "icon": "🖤",
+    "name": "네더라이트 주괴",
+    "tier": "legend"
+  },
+  {
+    "id": "ni_redstone",
+    "cat": "mc_item",
+    "icon": "🔴",
+    "name": "레드스톤",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ni_lapis",
+    "cat": "mc_item",
+    "icon": "🔵",
+    "name": "청금석",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ni_obsidian",
+    "cat": "mc_item",
+    "icon": "🟪",
+    "name": "흑요석",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ni_grass",
+    "cat": "mc_item",
+    "icon": "🟩",
+    "name": "잔디 블록",
+    "tier": "common"
+  },
+  {
+    "id": "ni_gold",
+    "cat": "mc_item",
+    "icon": "🟨",
+    "name": "금 블록",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ni_table",
+    "cat": "mc_item",
+    "icon": "🪵",
+    "name": "작업대",
+    "tier": "common"
+  },
+  {
+    "id": "ni_furnace",
+    "cat": "mc_item",
+    "icon": "🪨",
+    "name": "화로",
+    "tier": "common"
+  },
+  {
+    "id": "ni_chest",
+    "cat": "mc_item",
+    "icon": "📦",
+    "name": "보물 상자",
+    "tier": "common"
+  },
+  {
+    "id": "ni_enchant",
+    "cat": "mc_item",
+    "icon": "🔮",
+    "name": "마법 부여대",
+    "tier": "rare"
+  },
+  {
+    "id": "ni_book",
+    "cat": "mc_item",
+    "icon": "📖",
+    "name": "인챈트 북",
+    "tier": "uncommon"
+  },
+  {
+    "id": "ni_totem",
+    "cat": "mc_item",
+    "icon": "🏆",
+    "name": "불사의 토템",
+    "tier": "legend"
+  },
+  {
+    "id": "ni_gapple",
+    "cat": "mc_item",
+    "icon": "🍎",
+    "name": "황금 사과",
     "tier": "legend"
   }
 ];
