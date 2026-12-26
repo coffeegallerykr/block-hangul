@@ -538,8 +538,8 @@
     line-height: 1.1;
   }
   .dex-item:not(.owned) .dex-emoji {
-    filter: grayscale(1) brightness(.35);
-    opacity: .55;
+    filter: grayscale(1) contrast(.4) brightness(.45);
+    opacity: .5;
   }
   .dex-name { font-size: 14px; font-weight: 700; }
   .dex-cnt {
@@ -7481,7 +7481,7 @@
     items.forEach(function (it) {
       var wrap = document.createElement("div");
       wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.7);border:3px solid #1E293B;border-radius:16px;padding:8px 10px;min-width:78px;";
-      wrap.innerHTML = '<span style="font-size:48px;line-height:1">' + it.rw.icon + '</span>' +
+      wrap.innerHTML = '<div style="width:68px;height:68px;display:flex;align-items:center;justify-content:center">' + renderPixelArt(it.rw) + '</div>' +
         '<span style="font-size:12px;font-weight:800;font-family:Pretendard,sans-serif;color:#1A1F2C">' + (it.isNew ? "✨" : "") + it.rw.name + '</span>';
       iconBox.appendChild(wrap);
     });
@@ -7576,6 +7576,425 @@
     clearInk();
   }
 
+
+  // Crisp inline SVG pixel-art sprite generator (zero external assets, works offline at Retina resolution)
+  function pxGrid(rows, pal, extra) {
+    var h = rows.length, w = rows[0].length;
+    var rects = "";
+    for (var y = 0; y < h; y++) {
+      var row = rows[y];
+      for (var x = 0; x < w; x++) {
+        var ch = row[x];
+        if (ch === "." || !pal[ch]) continue;
+        rects += '<rect x="' + x + '" y="' + y + '" width="1.04" height="1.04" fill="' + pal[ch] + '"/>';
+      }
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" shape-rendering="crispEdges" style="display:block;' + (extra || '') + '">' + rects + '</svg>';
+  }
+
+  function itemColorFromName(name, cat) {
+    if (/무지개|레인보우/.test(name)) return { main: "#FF5E7E", acc: "#38BDF8", hi: "#FDE047", glow: "filter:drop-shadow(0 0 6px #A855F7);" };
+    if (/인챈트|마법/.test(name)) return { main: "#67E8F9", acc: "#A855F7", hi: "#E0F2FE", glow: "filter:drop-shadow(0 0 6px #A855F7);" };
+    if (/골드|황금|금 /.test(name)) return { main: "#FACC15", acc: "#CA8A04", hi: "#FEF08A" };
+    if (/다이아|크리스탈/.test(name)) return { main: "#38BDF8", acc: "#0284C7", hi: "#E0F2FE" };
+    if (/네더라이트|검정|위더/.test(name)) return { main: "#374151", acc: "#111827", hi: "#9CA3AF" };
+    if (/에메랄드|초록|루이지|요시|크리퍼|슬라임|토관|잔디/.test(name)) return { main: "#22C55E", acc: "#15803D", hi: "#86EFAC" };
+    if (/파이어|불꽃|빨강|붉은|레드|마리오|TNT/.test(name)) return { main: "#EF4444", acc: "#991B1B", hi: "#FCA5A5" };
+    if (/아이스|블루|파랑|청금|하늘|시안|워든|돌고래|알레이/.test(name)) return { main: "#3B82F6", acc: "#1D4ED8", hi: "#93C5FD" };
+    if (/핑크|분홍|피치|키노피코|아홀로틀|캐서린/.test(name)) return { main: "#F472B6", acc: "#DB2777", hi: "#FBCFE8" };
+    if (/보라|와루이지|흑요석|엔더|독 /.test(name)) return { main: "#A855F7", acc: "#6B21A8", hi: "#D8B4FE" };
+    if (/노랑|와리오|데이지|번개|스타|치코|꿀벌/.test(name)) return { main: "#FACC15", acc: "#A16207", hi: "#FEF9C3" };
+    if (/주황|구리|여우|호글린/.test(name)) return { main: "#FB923C", acc: "#C2410C", hi: "#FED7AA" };
+    if (/흰색|눈 |가스트|스켈레톤|부끄|양|백/.test(name)) return { main: "#F8FAFC", acc: "#94A3B8", hi: "#FFFFFF" };
+    if (/철 |메탈|실버|골렘/.test(name)) return { main: "#CBD5E1", acc: "#64748B", hi: "#F1F5F9" };
+    if (cat === "m_char" || cat === "m_item") return { main: "#EF4444", acc: "#991B1B", hi: "#FCA5A5" };
+    return { main: "#4ADE80", acc: "#166534", hi: "#BBF7D0" };
+  }
+
+  function renderPixelArt(rw) {
+    var n = rw.name;
+    var c = itemColorFromName(n, rw.cat);
+    var glow = c.glow || "";
+    if (/인챈트|마법|무적|슈퍼 스타|레인보우/.test(n) && !glow) glow = "filter:drop-shadow(0 0 6px #FACC15);";
+
+    // Mario-style cap + face character
+    if (/마리오|루이지|와리오|와루이지/.test(n)) {
+      var cap = /루이지/.test(n) ? "#16A34A" : (/와리오/.test(n) ? "#EAB308" : (/와루이지/.test(n) ? "#7E22CE" : c.main));
+      var suit = /루이지/.test(n) ? "#1D4ED8" : (/와리오/.test(n) ? "#6B21A8" : (/와루이지/.test(n) ? "#111827" : "#2563EB"));
+      return pxGrid([
+        "...CCCCCC...",
+        "..CCWWCCCC..",
+        "..CCCCCCCCCC",
+        "..BBBSSBS...",
+        ".BSBSSSBS...",
+        ".BSBSSSBBB..",
+        ".BBSSSSBB...",
+        "...SSSSSS...",
+        "..SSRRRRSS..",
+        ".RRSRRRSRR..",
+        ".RRSRYYSRR..",
+        "..RRRRRRR..."
+      ], { C: cap, W: "#FFFFFF", B: "#451A03", S: "#FDBA74", R: suit, Y: "#FACC15" }, glow);
+    }
+    // Princess / heroine
+    if (/피치|데이지|로젤리나|폴린/.test(n)) {
+      var hair = /로젤리나/.test(n) ? "#FEF08A" : (/데이지/.test(n) ? "#D97706" : (/폴린/.test(n) ? "#451A03" : "#FACC15"));
+      var dress = /로젤리나/.test(n) ? "#38BDF8" : (/데이지/.test(n) ? "#FB923C" : (/폴린/.test(n) ? "#DC2626" : "#F472B6"));
+      return pxGrid([
+        "...Y.YY.Y...",
+        "...YYYYYY...",
+        "..HHHHHHHH..",
+        ".HSSSSSSSSH.",
+        ".HBSBSSBSSH.",
+        ".HSSSSSSSS..",
+        "..SSPPPPSS..",
+        "..DDDDDDDD..",
+        ".DDWWDDWWDD.",
+        ".DDDDDDDDDD.",
+        "DDDDDDDDDDDD",
+        "DDDDDDDDDDDD"
+      ], { Y: "#FACC15", H: hair, S: "#FED7AA", B: "#1E293B", P: "#FB7185", D: dress, W: "#FFFFFF" }, glow);
+    }
+    // Mushroom / Toad / Toadette
+    if (/버섯|키노피오|키노피코/.test(n)) {
+      var capC = /1UP/.test(n) ? "#22C55E" : (/독/.test(n) ? "#9333EA" : (/황금|거대/.test(n) ? "#FACC15" : (/프로펠러/.test(n) ? "#FB923C" : (/미니/.test(n) ? "#38BDF8" : (/키노피코/.test(n) ? "#F472B6" : c.main)))));
+      return pxGrid([
+        "...CCCCCC...",
+        "..CWCCCCWC..",
+        ".CWWCCCCWWC.",
+        "CCCCCCWWCCCC",
+        "CWWCCCCCCCCW",
+        "CCWWWWWWWWCC",
+        "..WSSSSSSW..",
+        "..WSBSSBSW..",
+        "..WSSSSSSW..",
+        "...WWWWWW...",
+        "...WWBBWW...",
+        "....WWWW...."
+      ], { C: capC, W: "#FFFFFF", S: "#FED7AA", B: "#1E293B" }, glow);
+    }
+    // Star / Luma
+    if (/스타|치코|별/.test(n)) {
+      return pxGrid([
+        ".....YY.....",
+        "....YYYY....",
+        "....YYYY....",
+        "YYYYYYYYYYYY",
+        ".YYYYBYYBYY.",
+        "..YYBBYYBB..",
+        "..YYYYYYYY..",
+        "..YYYYYYYY..",
+        ".YYYY..YYYY.",
+        ".YYY....YYY.",
+        "YY........YY"
+      ], { Y: c.main, B: "#1E293B" }, glow);
+    }
+    // Yoshi / Dino
+    if (/요시|공룡|스니퍼/.test(n)) {
+      return pxGrid([
+        "....CCC.....",
+        "...CWWCC....",
+        "..CWBWWCC...",
+        "..CWWWWCCC..",
+        ".CCCCCWCCCC.",
+        "..CCCCWWCC..",
+        ".R.CCCCCC...",
+        "...CCWWCC...",
+        "..CCCWWCC...",
+        "..CC...CC...",
+        "..BB...BB..."
+      ], { C: c.main, W: "#FFFFFF", B: "#1E293B", R: "#EF4444" }, glow);
+    }
+    // Question block
+    if (/물음표/.test(n)) {
+      return pxGrid([
+        "KKKKKKKKKKKK",
+        "KYYYYYYYYYYK",
+        "KYKWWWWWWKYK",
+        "KYYWWYYWWYYK",
+        "KYYYYYYWWYYK",
+        "KYYYYWWWWYYK",
+        "KYYYYWWYYYYK",
+        "KYYYYYYYYYYK",
+        "KYYYYWWYYYYK",
+        "KYKYYYYYYKYK",
+        "KYYYYYYYYYYK",
+        "KKKKKKKKKKKK"
+      ], { K: "#92400E", Y: "#FACC15", W: "#FFFFFF" }, glow);
+    }
+    // Pipe
+    if (/토관/.test(n)) {
+      return pxGrid([
+        "KKKKKKKKKKKK",
+        "KHGGGGGGGGDK",
+        "KHGGGGGGGGDK",
+        "KKKKKKKKKKKK",
+        ".KHGGGGGGDK.",
+        ".KHGGGGGGDK.",
+        ".KHGGGGGGDK.",
+        ".KHGGGGGGDK.",
+        ".KHGGGGGGDK.",
+        ".KHGGGGGGDK.",
+        ".KHGGGGGGDK.",
+        ".KKKKKKKKKK."
+      ], { K: "#14532D", H: "#86EFAC", G: "#22C55E", D: "#15803D" }, glow);
+    }
+    // Fire/Ice Flower
+    if (/플라워|뻐끔/.test(n)) {
+      var pc = /아이스|얼음/.test(n) ? "#38BDF8" : (/독/.test(n) ? "#A855F7" : "#EF4444");
+      return pxGrid([
+        "..PPPPPPPP..",
+        ".PPYYYYYYPP.",
+        "PPYYWWWWYYPP",
+        "PPYWBBBBWYPP",
+        "PPYYWWWWYYPP",
+        ".PPYYYYYYPP.",
+        "..PPPPPPPP..",
+        ".....GG.....",
+        ".GG..GG..GG.",
+        "..GGGGGGGG..",
+        ".....GG.....",
+        ".....GG....."
+      ], { P: pc, Y: "#FACC15", W: "#FFFFFF", B: "#1E293B", G: "#22C55E" }, glow);
+    }
+    // Coin
+    if (/코인/.test(n)) {
+      return pxGrid([
+        "...YYYYYY...",
+        "..YHHHHHHY..",
+        ".YHYYDDYYHY.",
+        ".YHYDDDDYHY.",
+        "YHYYDDDDYYHY",
+        "YHYYDDDDYYHY",
+        "YHYYDDDDYYHY",
+        ".YHYDDDDYHY.",
+        ".YHYYDDYYHY.",
+        "..YHHHHHHY..",
+        "...YYYYYY..."
+      ], { Y: c.main, H: c.hi, D: c.acc }, glow);
+    }
+    // Ghost / Boo / Ghast
+    if (/부끄|가스트|유령/.test(n)) {
+      return pxGrid([
+        "...WWWWWW...",
+        "..WWWWWWWW..",
+        ".WWWWWWWWWW.",
+        "WWWBWWWWBWWW",
+        "WWWBWWWWBWWW",
+        "WWWWWWWWWWWW",
+        "WWWRRRRRRWWW",
+        "WWWWWWWWWWWW",
+        "WWWWWWWWWWWW",
+        ".WW.WWWW.WW.",
+        "..W..WW..W.."
+      ], { W: "#F8FAFC", B: "#0F172A", R: "#EF4444" }, glow);
+    }
+    // Goomba
+    if (/굼바/.test(n)) {
+      return pxGrid([
+        "....BBBB....",
+        "...BBBBBB...",
+        "..BBBBBBBB..",
+        ".BBBBBBBBBB.",
+        "BBBWBBBBWBBB",
+        "BBKWBKKBWKBB",
+        "BBBBBBBBBBBB",
+        "..SSSSSSSS..",
+        "..SSSSSSSS..",
+        ".KKKSSSSKKK.",
+        ".KKK....KKK."
+      ], { B: /골드/.test(n) ? "#D97706" : "#92400E", W: "#FFFFFF", K: "#1E293B", S: "#FDE68A" }, glow);
+    }
+    // Minecraft Creeper face
+    if (/크리퍼/.test(n)) {
+      var cg = /황금/.test(n) ? "#FACC15" : (/핑크/.test(n) ? "#F472B6" : (/눈/.test(n) ? "#E0F2FE" : (/번개/.test(n) ? "#38BDF8" : "#22C55E")));
+      var cd = /황금/.test(n) ? "#EAB308" : (/핑크/.test(n) ? "#EC4899" : (/눈/.test(n) ? "#BAE6FD" : (/번개/.test(n) ? "#0284C7" : "#16A34A")));
+      return pxGrid([
+        "GDGGGGGDGGGG",
+        "GGGDGGGGGDGG",
+        "GGKKKGGKKKGG",
+        "GGKKKGGKKKGG",
+        "GGKKKGGKKKGG",
+        "GGGGKKKKGGGG",
+        "GGKKKKKKKKGG",
+        "GGKKKKKKKKGG",
+        "GGKKGGGGKKGG",
+        "GGKKGGGGKKGG",
+        "GDGGGGGGGGDG",
+        "GGGGGDGGGGGG"
+      ], { G: cg, D: cd, K: "#0F172A" }, glow);
+    }
+    // Enderman / Wither / Warden
+    if (/엔더맨|위더|워든/.test(n)) {
+      var eye = /워든/.test(n) ? "#38BDF8" : (/블루/.test(n) ? "#60A5FA" : "#E879F9");
+      return pxGrid([
+        "BBBBBBBBBBBB",
+        "BBDDBBBBDBBB",
+        "BBBBBBBBBBBB",
+        "BBBBBBBBBBBB",
+        "BBBBBBBBBBBB",
+        "BEEEBBBBEEEB",
+        "BWEWBBBBWEWB",
+        "BBBBBBBBBBBB",
+        "BBDDBBBBDBBB",
+        "BBBBBBBBBBBB",
+        "BBBBBBBBBBBB",
+        "BBBBBBBBBBBB"
+      ], { B: /워든/.test(n) ? "#0F172A" : "#111827", D: "#1F2937", E: eye, W: "#FFFFFF" }, glow);
+    }
+    // Steve / Alex / Villager / Zombie
+    if (/스티브|알렉스|좀비|주민|상인|피글린/.test(n)) {
+      var skin = /좀비/.test(n) ? "#4ADE80" : (/피글린/.test(n) ? "#FDBA74" : "#F5CBA7");
+      var hairC = /알렉스/.test(n) ? "#EA580C" : (/좀비/.test(n) ? "#166534" : (/주민/.test(n) ? "#78350F" : "#451A03"));
+      var helmet = /다이아/.test(n) ? "#38BDF8" : (/네더라이트/.test(n) ? "#374151" : (/황금/.test(n) ? "#FACC15" : (/철/.test(n) ? "#CBD5E1" : (/에메랄드/.test(n) ? "#22C55E" : (/파이어/.test(n) ? "#EF4444" : hairC)))));
+      var eyeC = /알렉스/.test(n) ? "#16A34A" : (/좀비/.test(n) ? "#111827" : "#1D4ED8");
+      return pxGrid([
+        "HHHHHHHHHHHH",
+        "HHHHHHHHHHHH",
+        "HHSSSSSSSSHH",
+        "HSSSSSSSSSSH",
+        "SSWWSSSSWWSS",
+        "SSEESSSSEESS",
+        "SSSSSDDSSSSS",
+        "SSSSBBBBSSSS",
+        "SSSBSSSSBSSS",
+        "SSSSSSSSSSSS",
+        "SSSSSSSSSSSS",
+        "SSSSSSSSSSSS"
+      ], { H: helmet, S: skin, W: "#FFFFFF", E: eyeC, D: "#92400E", B: "#451A03" }, glow);
+    }
+    // Skeleton / Stray
+    if (/스켈레톤|스트레이|보그드/.test(n)) {
+      return pxGrid([
+        "WWWWWWWWWWWW",
+        "WWWWDDDDWWWW",
+        "WWWWWWWWWWWW",
+        "WWWWWWWWWWWW",
+        "WWKKKWWKKKWW",
+        "WWKKKWWKKKWW",
+        "WWWWWWWWWWWW",
+        "WWWWKKKKWWWW",
+        "WWWWWWWWWWWW",
+        "WWKKKKKKKKWW",
+        "WWWWWWWWWWWW",
+        "WWWWDDDDWWWW"
+      ], { W: "#F1F5F9", D: "#CBD5E1", K: "#0F172A" }, glow);
+    }
+    // Minecraft Pickaxe
+    if (/곡괭이/.test(n)) {
+      return pxGrid([
+        "...HHHHHH...",
+        "..HCCCCCCCH.",
+        "....CCWWCCC.",
+        ".......WCCC.",
+        "......W..CC.",
+        ".....W...CC.",
+        "....W....C..",
+        "...W........",
+        "..W.........",
+        ".W..........",
+        "W..........."
+      ], { H: c.hi, C: c.main, W: "#92400E" }, glow);
+    }
+    // Minecraft Sword
+    if (/검/.test(n)) {
+      return pxGrid([
+        ".........HHH",
+        "........HCHH",
+        ".......HCC..",
+        "......HCC...",
+        ".....HCC....",
+        "....HCC.....",
+        "..HHCC......",
+        "...WWH......",
+        "..WW.H......",
+        ".WW.........",
+        "KK.........."
+      ], { H: c.hi, C: c.main, W: "#92400E", K: "#451A03" }, glow);
+    }
+    // Diamond / Emerald / Gem
+    if (/다이아몬드|에메랄드|청금석|레드스톤|엔더/.test(n)) {
+      return pxGrid([
+        "....CCCC....",
+        "..CCHHHHCC..",
+        ".CCHWWWWCCC.",
+        "CCHWCCCCCDCC",
+        "CCWCCCCCCDCC",
+        "CCCCCCCCDDCC",
+        ".CCCCCCDDCC.",
+        "..CCCCDDCC..",
+        "...CCDDCC...",
+        "....CCCC...."
+      ], { C: c.main, H: c.hi, W: "#FFFFFF", D: c.acc }, glow);
+    }
+    // TNT block
+    if (/TNT|폭탄/.test(n)) {
+      return pxGrid([
+        "RRRRRRRRRRRR",
+        "RRRRRRRRRRRR",
+        "RRRRRRRRRRRR",
+        "WWWWWWWWWWWW",
+        "WKKKWKWKWWKW",
+        "WWKWWKKKWWKW",
+        "WWKWWKWKWWKW",
+        "WWWWWWWWWWWW",
+        "RRRRRRRRRRRR",
+        "RRRRRRRRRRRR",
+        "RRRRRRRRRRRR",
+        "RRRRRRRRRRRR"
+      ], { R: "#EF4444", W: "#FFFFFF", K: "#111827" }, glow);
+    }
+    // Grass / Dirt / Block
+    if (/블록|토템|작업대|화로|상자/.test(n)) {
+      return pxGrid([
+        "GGGGGGGGGGGG",
+        "GHGGHGGHGGGG",
+        "GGGGGGGGGGGG",
+        "GGBGGGBGGGGB",
+        "BGBBBBBGBBGB",
+        "BBBBBBBBBBBB",
+        "BBDDBBBBDDBB",
+        "BBBBBBBBBBBB",
+        "BBBBDBBBBBBB",
+        "BBDDBBBBBDBB",
+        "BBBBBBBBBBBB",
+        "DDDDDDDDDDDD"
+      ], { G: c.main, H: c.hi, B: /잔디|작업대/.test(n) ? "#92400E" : c.acc, D: "#451A03" }, glow);
+    }
+    // Cute voxel animal / default blocky creature card
+    if (rw.cat === "mc_char" || rw.cat === "m_char") {
+      return pxGrid([
+        "CC........CC",
+        "CCCCCCCCCCCC",
+        "CHHHHHHHHHHC",
+        "CCCCCCCCCCCC",
+        "CCWWCCCCWWCC",
+        "CCKKCCCCKKCC",
+        "CCCCWWWWCCCC",
+        "CCCCKCCKCCCC",
+        "CCCCCCCCCCCC",
+        "CCDDDDDDDDCC",
+        ".CCDDDDDDCC.",
+        "..CC....CC.."
+      ], { C: c.main, H: c.hi, D: c.acc, W: "#FFFFFF", K: "#0F172A" }, glow);
+    }
+    // Default voxel shiny item block
+    return pxGrid([
+      "KKKKKKKKKKKK",
+      "KHHHHHHHHHHK",
+      "KHCCCCCCCCDK",
+      "KHCWWWWCCCDK",
+      "KHCCCCCCCCDK",
+      "KHCWWWWWCCDK",
+      "KHCCCCCCCCDK",
+      "KHCWWWWWCCDK",
+      "KHCCCCCCCCDK",
+      "KHDDDDDDDDDK",
+      "KDDDDDDDDDDK",
+      "KKKKKKKKKKKK"
+    ], { K: "#1E293B", H: c.hi, C: c.main, D: c.acc, W: "#FFFFFF" }, glow);
+  }
+
   function renderDex() {
     var owned = ownedTypes();
     var total = REWARDS.length;
@@ -7609,7 +8028,7 @@
       var isShiny = r.tier === "rare" || r.tier === "legend";
       div.className = "dex-item" + (c > 0 ? " owned" : "") + (isShiny ? " rare" : "");
       div.innerHTML =
-        '<div class="dex-emoji">' + r.icon + '</div>' +
+        '<div class="dex-emoji" style="width:62px;height:62px;margin:2px auto;display:flex;align-items:center;justify-content:center">' + renderPixelArt(r) + '</div>' +
         '<div class="dex-name">' + (c > 0 ? r.name : "???") + '</div>' +
         '<div class="dex-cnt">' + (c > 0 ? (tierLabel(r.tier) + " · " + c + "개") : (tierLabel(r.tier) + (isShiny ? " · 별 3개!" : ""))) + '</div>';
       box.appendChild(div);
