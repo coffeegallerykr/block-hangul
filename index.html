@@ -435,6 +435,21 @@
   .reward-backdrop.open {
     display: flex;
   }
+  .retry-banner {
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(155deg, #FFF1F2 0%, #FFE4E6 65%, #FECDD3 100%);
+    color: #1A1F2C;
+    border: 4px solid #E11D48;
+    border-radius: 26px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
   .reward-banner {
     width: 100%;
     max-width: 400px;
@@ -620,6 +635,19 @@
       <div class="rw-btns">
         <button type="button" class="btn-big btn-go" id="rw-next" style="width:100%">다음 글자 도전! ▶</button>
         <button type="button" class="btn-big btn-soft" id="rw-dex" style="width:100%;min-height:46px;font-size:16px">📦 보물 도감에서 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retry popup modal when drawing is empty / messy / incomplete -->
+  <div class="reward-backdrop" id="retry-banner" aria-live="polite" role="dialog" aria-modal="true">
+    <div class="retry-banner">
+      <div style="font-size:64px;line-height:1">✏️</div>
+      <h2 class="reward-title" id="rt-title">다시 써 보자!</h2>
+      <p class="reward-msg" id="rt-msg" style="color:#881337">가이드 글자 선 위를 천천히 따라 써 주세요!</p>
+      <div class="rw-btns" style="width:100%">
+        <button type="button" class="btn-big" id="rt-clear" style="width:100%;background:#E11D48;color:#fff">🧹 지우고 다시 쓰기</button>
+        <button type="button" class="btn-big btn-soft" id="rt-keep" style="width:100%;min-height:46px;font-size:16px">이어서 쓰기</button>
       </div>
     </div>
   </div>
@@ -7732,13 +7760,13 @@
       if (isU) inkTotal += 1;
     }
     if (inkTotal < 120 || targetTotal === 0) return { stars: 0, pct: 0, reason: "little" };
+    if (inkTotal > targetTotal * 3.8) return { stars: 0, pct: 10, reason: "scribble" };
     var coverage = hit / targetTotal;
-    // Slight penalty if user scribbled the entire screen blindly
     var precision = hit / inkTotal;
-    var combined = Math.round(Math.min(100, (coverage * 0.72 + precision * 0.28) * 155));
-    if (coverage < 0.35) return { stars: 0, pct: Math.min(35, combined), reason: "coverage" };
-    if (precision < 0.16) return { stars: 0, pct: Math.min(35, combined), reason: "precision" };
-    var stars = combined >= 72 ? 3 : (combined >= 48 ? 2 : 1);
+    var combined = Math.round(Math.min(100, (coverage * 0.68 + precision * 0.32) * 155));
+    if (precision < 0.25) return { stars: 0, pct: Math.min(35, combined), reason: "precision" };
+    if (coverage < 0.42) return { stars: 0, pct: Math.min(35, combined), reason: "coverage" };
+    var stars = combined >= 74 ? 3 : (combined >= 50 ? 2 : 1);
     return { stars: stars, pct: Math.min(100, combined) };
   }
 
@@ -8370,6 +8398,23 @@
     drawGuide();
   });
 
+  el("rt-clear").addEventListener("click", function () {
+    el("retry-banner").classList.remove("open");
+    clearInk();
+    el("live-tip").textContent = "애플펜슬이나 손가락으로 그려요!";
+    el("live-tip").style.color = "";
+  });
+
+  el("rt-keep").addEventListener("click", function () {
+    el("retry-banner").classList.remove("open");
+  });
+
+  el("retry-banner").addEventListener("click", function (e) {
+    if (e.target === el("retry-banner")) {
+      el("retry-banner").classList.remove("open");
+    }
+  });
+
   el("btn-clear").addEventListener("click", function () {
     clearInk();
     el("reward-banner").classList.remove("open");
@@ -8378,17 +8423,26 @@
   el("btn-check").addEventListener("click", function () {
     var res = scoreDrawing();
     if (res.stars === 0) {
+      var title = "다시 써 보자!";
       var msg = "먼저 글자를 따라 써본 뒤 눌러주세요!";
-      if (res.reason === "little") msg = "글자를 조금 더 끝까지 써 주세요!";
-      else if (res.reason === "coverage") msg = "아직 안 쓴 획이 있어요! 글자 위를 끝까지 따라 써 주세요.";
-      else if (res.reason === "precision") msg = "가이드 글자 선 위를 따라 천천히 써 주세요!";
+      if (res.reason === "little") {
+        msg = "글자가 너무 짧아요. 끝까지 따라 써 주세요!";
+      } else if (res.reason === "scribble") {
+        title = "낙서는 안 돼요!";
+        msg = "화면에 낙서가 너무 많아요. 지우고 글자만 예쁘게 따라 써 주세요!";
+      } else if (res.reason === "precision") {
+        title = "선 위로 천천히!";
+        msg = "막 쓰지 말고 가이드 글자 선 위를 천천히 따라 써 주세요!";
+      } else if (res.reason === "coverage") {
+        msg = "아직 안 쓴 획이 있어요! 글자 위를 끝까지 따라 써 주세요.";
+      }
+      el("rt-title").textContent = title;
+      el("rt-msg").textContent = msg;
+      el("retry-banner").classList.add("open");
       el("acc-bar").style.width = res.pct + "%";
       el("acc-text").textContent = msg;
       el("live-tip").textContent = "✏️ " + msg;
       el("live-tip").style.color = "#DC2626";
-      setTimeout(function () {
-        el("live-tip").style.color = "";
-      }, 2500);
       return;
     }
     el("live-tip").textContent = "애플펜슬이나 손가락으로 그려요!";
