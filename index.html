@@ -636,7 +636,6 @@
       <p class="reward-msg" id="rw-msg">코인 +30 · 새 보물 획득!</p>
       <div class="rw-btns">
         <button type="button" class="btn-big btn-go" id="rw-next" style="width:100%">다음 글자 도전! ▶</button>
-        <button type="button" class="btn-big btn-soft" id="rw-dex" style="width:100%;min-height:46px;font-size:16px">📦 보물 도감에서 보기</button>
       </div>
     </div>
   </div>
@@ -7874,17 +7873,6 @@
     }
     return out;
   }
-
-  el("rw-dex").addEventListener("click", function () {
-    el("reward-banner").classList.remove("open");
-    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
-      x.classList.toggle("active", x.dataset.tab === "dex");
-    });
-    el("view-play").classList.add("hidden");
-    el("view-dex").classList.remove("hidden");
-    el("view-parent").classList.add("hidden");
-    renderDex();
-  });
 
   function renderHud() {
     el("st-coins").textContent = coins;
