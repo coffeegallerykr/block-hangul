@@ -7319,13 +7319,22 @@
       ctx.stroke();
       if (showNumbers) drawBadge(ctx, s * 0.22, s * 0.24, "1");
     } else {
-      var len = (it.glyph || "").length;
-      var ratio = len >= 3 ? 0.29 : (len === 2 ? 0.42 : 0.74);
+      var gText = it.glyph || "";
+      var len = gText.length || 1;
+      var ratio = len === 1 ? 0.74 : (len === 2 ? 0.42 : (len === 3 ? 0.29 : (len === 4 ? 0.22 : (0.88 / len))));
       var weight = isScoreMask ? "500 " : "100 ";
-      ctx.font = weight + Math.round(s * ratio) + "px Pretendard, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif";
+      var fontPx = Math.round(s * ratio);
+      var fontFam = "px Pretendard, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif";
+      ctx.font = weight + fontPx + fontFam;
+      var maxW = s * 0.88;
+      var measured = ctx.measureText(gText).width;
+      if (measured > maxW && measured > 0) {
+        fontPx = Math.max(18, Math.floor(fontPx * (maxW / measured)));
+        ctx.font = weight + fontPx + fontFam;
+      }
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(it.glyph, s * 0.5, s * 0.53);
+      ctx.fillText(gText, s * 0.5, s * 0.53);
     }
     ctx.restore();
   }
