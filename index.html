@@ -7253,7 +7253,7 @@
     drawGuide();
   }
 
-  function renderMask(ctx, it, color, strokeW, showNumbers) {
+  function renderMask(ctx, it, color, strokeW, showNumbers, isScoreMask) {
     var s = boardSize;
     ctx.clearRect(0, 0, s, s);
     ctx.save();
@@ -7321,7 +7321,8 @@
     } else {
       var len = (it.glyph || "").length;
       var ratio = len >= 3 ? 0.29 : (len === 2 ? 0.42 : 0.74);
-      ctx.font = "900 " + Math.round(s * ratio) + "px Jua, Pretendard, system-ui, sans-serif";
+      var weight = isScoreMask ? "600 " : "300 ";
+      ctx.font = weight + Math.round(s * ratio) + "px Pretendard, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(it.glyph, s * 0.5, s * 0.53);
@@ -7349,7 +7350,7 @@
       gCtx.clearRect(0, 0, boardSize, boardSize);
       return;
     }
-    renderMask(gCtx, it, "rgba(100,116,139,0.22)", Math.round(boardSize * 0.095), true);
+    renderMask(gCtx, it, "rgba(100,116,139,0.28)", Math.round(boardSize * 0.042), true, false);
   }
 
   function clearInk() {
@@ -7374,7 +7375,7 @@
     drawing = true;
     hasInk = true;
     lastX = p.x; lastY = p.y;
-    var w = brushBig ? Math.round(boardSize * 0.075) : Math.round(boardSize * 0.05);
+    var w = brushBig ? Math.round(boardSize * 0.05) : Math.round(boardSize * 0.032);
     dCtx.fillStyle = penColor;
     dCtx.beginPath();
     dCtx.arc(p.x, p.y, w / 2, 0, Math.PI * 2);
@@ -7385,7 +7386,7 @@
     if (!drawing) return;
     e.preventDefault();
     var p = getPos(e);
-    var w = brushBig ? Math.round(boardSize * 0.075) : Math.round(boardSize * 0.05);
+    var w = brushBig ? Math.round(boardSize * 0.05) : Math.round(boardSize * 0.032);
     dCtx.strokeStyle = penColor;
     dCtx.lineWidth = w;
     dCtx.lineCap = "round";
@@ -7418,7 +7419,7 @@
     // Draw scaled target mask
     var origSize = boardSize;
     boardSize = sample;
-    renderMask(mCtx, currentItem(), "#000", Math.round(sample * 0.14), false);
+    renderMask(mCtx, currentItem(), "#000", Math.round(sample * 0.11), false, true);
     boardSize = origSize;
 
     // Draw user's strokes scaled down
