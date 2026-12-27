@@ -643,10 +643,7 @@
             <h2 class="target-title" id="target-title">가로선</h2>
             <div class="target-sub" id="target-sub">왼쪽에서 오른쪽으로 쭉!</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn-big btn-soft" id="btn-stroke-anim" style="min-height:44px;font-size:14px;padding:0 12px">▶ 획순 보기</button>
-            <button type="button" class="btn-big btn-soft" id="btn-guide" style="min-height:44px;font-size:14px;padding:0 12px">가이드 켜짐</button>
-          </div>
+          <button type="button" class="btn-big btn-soft" id="btn-guide" style="min-height:44px;font-size:14px;padding:0 12px">가이드 켜짐</button>
         </div>
 
         <div class="board-wrap" id="board-wrap">
@@ -7637,7 +7634,6 @@
       return;
     }
     renderMask(gCtx, it, "rgba(100,116,139,0.34)", Math.round(boardSize * 0.016), true, false);
-    drawStrokeGuides(gCtx, it, boardSize);
   }
 
   function clearInk() {
@@ -8357,10 +8353,6 @@
         x.classList.toggle("active", x === p);
       });
     });
-  });
-
-  el("btn-stroke-anim").addEventListener("click", function () {
-    playStrokeAnim();
   });
 
   el("btn-guide").addEventListener("click", function () {
