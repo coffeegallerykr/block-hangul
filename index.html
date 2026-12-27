@@ -673,7 +673,10 @@
             <h2 class="target-title" id="target-title">가로선</h2>
             <div class="target-sub" id="target-sub">왼쪽에서 오른쪽으로 쭉!</div>
           </div>
-          <button type="button" class="btn-big btn-soft" id="btn-guide" style="min-height:44px;font-size:14px;padding:0 12px">가이드 켜짐</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-big btn-soft" id="btn-speak" style="min-height:44px;font-size:14px;padding:0 12px">🔊 듣기</button>
+            <button type="button" class="btn-big btn-soft" id="btn-guide" style="min-height:44px;font-size:14px;padding:0 12px">가이드 켜짐</button>
+          </div>
         </div>
 
         <div class="board-wrap" id="board-wrap">
@@ -7882,6 +7885,62 @@
     });
   }
 
+  var lastSpokenId = "";
+  var ttsUnlocked = false;
+  var pendingSpeakItem = null;
+
+  function getSpeakText(it) {
+    if (!it) return "";
+    if (it.drawKind) return it.name || "";
+    var g = it.glyph || "";
+    // Standalone jamo (consonant/vowel) reads its clear Korean name if present
+    if (g.length === 1) {
+      var code = g.charCodeAt(0);
+      if (code >= 0x3131 && code <= 0x3163 && it.name) return it.name;
+    }
+    return g || it.name || "";
+  }
+
+  function speakItem(it, force) {
+    if (!it) return;
+    if (!force && !sfxOn) return;
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+    var text = getSpeakText(it);
+    if (!text) return;
+    if (!force && !ttsUnlocked) {
+      pendingSpeakItem = it;
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "ko-KR";
+      u.rate = 0.85;
+      u.pitch = 1.05;
+      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      var koVoice = null;
+      for (var i = 0; i < voices.length; i++) {
+        if (/^ko([-_]|$)/i.test(voices[i].lang)) { koVoice = voices[i]; break; }
+      }
+      if (koVoice) u.voice = koVoice;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function unlockTtsOnce() {
+    if (ttsUnlocked) return;
+    ttsUnlocked = true;
+    document.removeEventListener("pointerdown", unlockTtsOnce, true);
+    document.removeEventListener("touchstart", unlockTtsOnce, true);
+    if (pendingSpeakItem && sfxOn) {
+      var pi = pendingSpeakItem;
+      pendingSpeakItem = null;
+      speakItem(pi, false);
+    }
+  }
+  document.addEventListener("pointerdown", unlockTtsOnce, true);
+  document.addEventListener("touchstart", unlockTtsOnce, true);
+
   function renderTarget() {
     var it = currentItem();
     el("target-title").textContent = it.glyph + "  " + it.name;
@@ -7896,6 +7955,10 @@
     });
     drawGuide();
     clearInk();
+    if (it.id !== lastSpokenId) {
+      lastSpokenId = it.id;
+      speakItem(it, false);
+    }
   }
 
 
@@ -8434,6 +8497,11 @@
         x.classList.toggle("active", x === p);
       });
     });
+  });
+
+  el("btn-speak").addEventListener("click", function () {
+    ttsUnlocked = true;
+    speakItem(currentItem(), true);
   });
 
   el("btn-guide").addEventListener("click", function () {
