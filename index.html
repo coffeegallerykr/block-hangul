@@ -452,7 +452,9 @@
   }
   .reward-banner {
     width: 100%;
-    max-width: 400px;
+    max-width: 460px;
+    max-height: 88vh;
+    overflow-y: auto;
     background: linear-gradient(155deg, #FFF7C2 0%, #FFD60A 65%, #F5B400 100%);
     color: #1A1F2C;
     border: 4px solid var(--border);
@@ -710,13 +712,9 @@
           </div>
 
           <div class="mission-box">
-            <h3>🎁 다음 보물 상자</h3>
-            <p>별을 3개 받으면 <strong>다이아·황금 버섯·슈퍼 별</strong> 같은 희귀 아이템이 나와요! 지금까지 모은 코인: <strong id="side-coins">0</strong></p>
-            <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px">
-              <button type="button" class="btn-big btn-gold" id="btn-chest" style="font-size:15px">🪙 30코인 일반 상자 열기</button>
-              <button type="button" class="btn-big" id="btn-chest-epic" style="font-size:15px;background:#7C3AED;color:#fff">💎 80코인 전설 상자 (에픽↑ 확정)</button>
-            </div>
-            <p id="chest-msg" style="min-height:18px;font-weight:700"></p>
+            <h3>🏆 보물 대방출!</h3>
+            <p>글자를 잘 쓰면 <strong>별 1개 3개 · 별 2개 6개 · 별 3개 9개</strong>의 보물을 한 번에 받아요! 모은 코인: <strong id="side-coins">0</strong></p>
+            <button type="button" class="btn-big btn-gold" id="btn-side-dex" style="font-size:15px;width:100%;margin-top:4px">📦 보물 도감 열기</button>
           </div>
         </section>
       </aside>
@@ -7800,12 +7798,13 @@
     var hasNew = items.some(function (it) { return it.isNew; });
     el("rw-new").classList.toggle("hidden", !hasNew);
     var iconBox = el("rw-icon");
+    iconBox.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-height:50vh;overflow-y:auto;padding:2px;";
     iconBox.innerHTML = "";
     items.forEach(function (it) {
       var wrap = document.createElement("div");
-      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.7);border:3px solid #1E293B;border-radius:16px;padding:8px 10px;min-width:78px;";
-      wrap.innerHTML = '<div style="width:68px;height:68px;display:flex;align-items:center;justify-content:center">' + renderPixelArt(it.rw) + '</div>' +
-        '<span style="font-size:12px;font-weight:800;font-family:Pretendard,sans-serif;color:#1A1F2C">' + (it.isNew ? "✨" : "") + it.rw.name + '</span>';
+      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.78);border:2.5px solid #1E293B;border-radius:14px;padding:6px 4px;min-width:0;";
+      wrap.innerHTML = '<div style="width:56px;height:56px;display:flex;align-items:center;justify-content:center">' + renderPixelArt(it.rw) + '</div>' +
+        '<span style="font-size:11px;font-weight:800;font-family:Pretendard,sans-serif;color:#1A1F2C;line-height:1.15;word-break:keep-all">' + (it.isNew ? "✨" : "") + it.rw.name + '</span>';
       iconBox.appendChild(wrap);
     });
     el("rw-stars").textContent = isChest ? "🎁✨🎁" : ("⭐".repeat(stars) + "☆".repeat(3 - stars));
@@ -7934,7 +7933,52 @@
     return { main: "#4ADE80", acc: "#166534", hi: "#BBF7D0" };
   }
 
+  function hashId(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function decorateUnique(svg, rw) {
+    var h = hashId((rw.id || "") + ":" + (rw.name || ""));
+    // Deterministic hue/brightness shift so every single item looks subtly distinct
+    var hue = ((h % 19) - 9) * 14; // -126..+126 deg spread
+    var sat = 0.92 + ((h >>> 5) % 5) * 0.08;
+    var bri = 0.94 + ((h >>> 8) % 4) * 0.05;
+    var flip = ((h >>> 11) % 3 === 0) ? "scaleX(-1)" : "";
+    var accents = ["#FACC15","#38BDF8","#F472B6","#22C55E","#A855F7","#FB923C","#EF4444","#FFFFFF"];
+    var ac = accents[(h >>> 13) % accents.length];
+    var corner = (h >>> 16) % 4;
+    var shape = (h >>> 18) % 4;
+    var cx = (corner === 0 || corner === 2) ? 1.5 : 10.5;
+    var cy = (corner < 2) ? 1.5 : 10.5;
+    var badge = "";
+    if (shape === 0) {
+      // Sparkle plus
+      badge = '<rect x="' + (cx - 0.5) + '" y="' + (cy - 1.2) + '" width="1" height="2.4" fill="' + ac + '"/><rect x="' + (cx - 1.2) + '" y="' + (cy - 0.5) + '" width="2.4" height="1" fill="' + ac + '"/>';
+    } else if (shape === 1) {
+      // Pixel diamond
+      badge = '<rect x="' + (cx - 0.6) + '" y="' + (cy - 0.6) + '" width="1.2" height="1.2" fill="' + ac + '"/><rect x="' + (cx - 0.3) + '" y="' + (cy - 1.1) + '" width="0.6" height="2.2" fill="' + ac + '"/>';
+    } else if (shape === 2) {
+      // Twin dot
+      badge = '<rect x="' + (cx - 0.9) + '" y="' + (cy - 0.4) + '" width="0.8" height="0.8" fill="' + ac + '"/><rect x="' + (cx + 0.2) + '" y="' + (cy - 0.4) + '" width="0.8" height="0.8" fill="#FFFFFF"/>';
+    } else {
+      // Mini gem block
+      badge = '<rect x="' + (cx - 0.8) + '" y="' + (cy - 0.8) + '" width="1.6" height="1.6" fill="' + ac + '"/><rect x="' + (cx - 0.4) + '" y="' + (cy - 0.4) + '" width="0.6" height="0.6" fill="#FFFFFF"/>';
+    }
+    var inner = svg.replace("</svg>", badge + "</svg>");
+    var wrapStyle = "display:block;width:100%;height:100%;filter:hue-rotate(" + hue + "deg) saturate(" + sat.toFixed(2) + ") brightness(" + bri.toFixed(2) + ");" + (flip ? "transform:" + flip + ";" : "");
+    return '<div style="' + wrapStyle + '">' + inner + '</div>';
+  }
+
   function renderPixelArt(rw) {
+    return decorateUnique(renderPixelArtBase(rw), rw);
+  }
+
+  function renderPixelArtBase(rw) {
     var n = rw.name;
     var c = itemColorFromName(n, rw.cat);
     var glow = c.glow || "";
@@ -8454,7 +8498,7 @@
     var coinGain = res.stars === 3 ? 70 : (res.stars === 2 ? 40 : 20);
     coins += coinGain;
     sKey("bh_coins", coins);
-    var gained = grantMany(res.stars, res.stars, false);
+    var gained = grantMany(res.stars * 3, res.stars, false);
     if (res.stars >= 3) sfxWin(); else sfxCoin();
     renderHud();
     renderStrip();
@@ -8516,32 +8560,14 @@
     renderPlay();
   });
 
-  el("btn-chest").addEventListener("click", function () {
-    if (coins < 30) {
-      el("chest-msg").textContent = "코인이 " + (30 - coins) + "개 더 필요해요!";
-      return;
-    }
-    coins -= 30;
-    sKey("bh_coins", coins);
-    el("chest-msg").textContent = "";
-    var gained = grantMany(2, 2, false);
-    sfxWin();
-    renderHud();
-    showRewardMulti(2, 100, gained, 0, true);
-  });
-
-  el("btn-chest-epic").addEventListener("click", function () {
-    if (coins < 80) {
-      el("chest-msg").textContent = "전설 상자는 코인이 " + (80 - coins) + "개 더 필요해요!";
-      return;
-    }
-    coins -= 80;
-    sKey("bh_coins", coins);
-    el("chest-msg").textContent = "";
-    var gained = grantMany(3, 3, true);
-    sfxWin();
-    renderHud();
-    showRewardMulti(3, 100, gained, 0, true);
+  el("btn-side-dex").addEventListener("click", function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
+      x.classList.toggle("active", x.dataset.tab === "dex");
+    });
+    el("view-play").classList.add("hidden");
+    el("view-dex").classList.remove("hidden");
+    el("view-parent").classList.add("hidden");
+    renderDex();
   });
 
   // Parent settings
