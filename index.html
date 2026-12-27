@@ -646,6 +646,7 @@
       <div style="font-size:64px;line-height:1">✏️</div>
       <h2 class="reward-title" id="rt-title">다시 써 보자!</h2>
       <p class="reward-msg" id="rt-msg" style="color:#881337">가이드 글자 선 위를 천천히 따라 써 주세요!</p>
+      <div id="rt-lost" style="display:none;flex-direction:column;align-items:center;gap:6px;width:100%;margin-top:2px"></div>
       <div class="rw-btns" style="width:100%">
         <button type="button" class="btn-big" id="rt-clear" style="width:100%;background:#E11D48;color:#fff">🧹 지우고 다시 쓰기</button>
         <button type="button" class="btn-big btn-soft" id="rt-keep" style="width:100%;min-height:46px;font-size:16px">이어서 쓰기</button>
@@ -8599,6 +8600,19 @@
     el("reward-banner").classList.remove("open");
   });
 
+  function removeRandomDex(count) {
+    var lost = [];
+    for (var i = 0; i < count; i++) {
+      var owned = REWARDS.filter(function (r) { return getDexCount(r.id) > 0; });
+      if (!owned.length) break;
+      var pick = owned[Math.floor(Math.random() * owned.length)];
+      var next = Math.max(0, getDexCount(pick.id) - 1);
+      sKey("bh_dex_" + pick.id, next);
+      lost.push(pick);
+    }
+    return lost;
+  }
+
   function rollRewardCount(stars) {
     var table;
     if (stars >= 3) {
@@ -8644,6 +8658,31 @@
       }
       el("rt-title").textContent = title;
       el("rt-msg").textContent = msg;
+      var lostBox = el("rt-lost");
+      lostBox.innerHTML = "";
+      lostBox.style.display = "none";
+      if (res.reason === "zigzag" || res.reason === "scribble" || res.reason === "precision") {
+        var penalty = (res.reason === "precision") ? 1 : 2;
+        var lost = removeRandomDex(penalty);
+        renderHud();
+        if (lost.length) {
+          lostBox.style.display = "flex";
+          var cap = document.createElement("div");
+          cap.style.cssText = "font-size:13px;font-weight:800;color:#BE123C;font-family:Pretendard,sans-serif;";
+          cap.textContent = "😢 장난쳐서 보물 " + lost.length + "개가 사라졌어요!";
+          lostBox.appendChild(cap);
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:wrap;";
+          lost.forEach(function (rw) {
+            var card = document.createElement("div");
+            card.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.78);border:2px solid #E11D48;border-radius:12px;padding:5px 8px;opacity:0.85;";
+            card.innerHTML = '<div style="width:42px;height:42px;filter:grayscale(0.75)">' + renderPixelArt(rw) + '</div>' +
+              '<span style="font-size:11px;font-weight:700;color:#881337;font-family:Pretendard,sans-serif;text-decoration:line-through">' + rw.name + '</span>';
+            row.appendChild(card);
+          });
+          lostBox.appendChild(row);
+        }
+      }
       el("retry-banner").classList.add("open");
       el("acc-bar").style.width = res.pct + "%";
       el("acc-text").textContent = msg;
