@@ -7351,7 +7351,7 @@
       var gText = it.glyph || "";
       var len = gText.length || 1;
       var ratio = len === 1 ? 0.74 : (len === 2 ? 0.42 : (len === 3 ? 0.29 : (len === 4 ? 0.22 : (0.88 / len))));
-      var weight = isScoreMask ? "500 " : "100 ";
+      var weight = "100 ";
       var fontPx = Math.round(s * ratio);
       var fontFam = "px Pretendard, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif";
       ctx.font = weight + fontPx + fontFam;
@@ -7707,7 +7707,7 @@
 
   drawCv.addEventListener("pointerdown", function (e) {
     e.preventDefault();
-    drawCv.setPointerCapture(e.pointerId);
+    try { drawCv.setPointerCapture(e.pointerId); } catch (_) {}
     var p = getPos(e);
     drawing = true;
     hasInk = true;
@@ -7771,8 +7771,9 @@
   function scoreDrawing() {
     if (!hasInk) return { stars: 0, pct: 0, reason: "empty" };
     var curIt = currentItem();
+    var gLen = (curIt && curIt.glyph ? curIt.glyph.length : 1);
     if (curIt && curIt.drawKind !== "zigzag") {
-      if (maxStrokeReversals >= 4 || totalReversals >= 6 || maxStrokeLen > boardSize * 4.2) {
+      if (maxStrokeReversals >= 5 || totalReversals >= Math.max(8, gLen * 4) || maxStrokeLen > boardSize * 5.0) {
         return { stars: 0, pct: 10, reason: "zigzag" };
       }
     }
@@ -7784,10 +7785,10 @@
     var mCtx = mCv.getContext("2d");
     var uCtx = uCv.getContext("2d");
 
-    // Draw scaled target mask
+    // Draw scaled target mask matching visual guide thickness
     var origSize = boardSize;
     boardSize = sample;
-    renderMask(mCtx, currentItem(), "#000", Math.round(sample * 0.08), false, true);
+    renderMask(mCtx, currentItem(), "#000", Math.max(2, Math.round(sample * 0.02)), false, true);
     boardSize = origSize;
 
     // Draw user's strokes scaled down
@@ -7795,23 +7796,56 @@
 
     var md = mCtx.getImageData(0, 0, sample, sample).data;
     var ud = uCtx.getImageData(0, 0, sample, sample).data;
+    var totalPx = sample * sample;
+    var tMask = new Uint8Array(totalPx);
+    var uMask = new Uint8Array(totalPx);
     var targetTotal = 0;
-    var hit = 0;
     var inkTotal = 0;
-    for (var i = 3; i < md.length; i += 4) {
-      var isT = md[i] > 40;
-      var isU = ud[i] > 40;
-      if (isT) {
+    for (var p = 0; p < totalPx; p++) {
+      var aIdx = p * 4 + 3;
+      if (md[aIdx] > 20) {
+        tMask[p] = 1;
         targetTotal += 1;
-        if (isU) hit += 1;
       }
-      if (isU) inkTotal += 1;
+      if (ud[aIdx] > 25) {
+        uMask[p] = 1;
+        inkTotal += 1;
+      }
     }
-    if (inkTotal < 120 || targetTotal === 0) return { stars: 0, pct: 0, reason: "little" };
-    if (inkTotal > targetTotal * 2.6) return { stars: 0, pct: 10, reason: "scribble" };
-    var coverage = hit / targetTotal;
-    var precision = hit / inkTotal;
-    var combined = Math.round(Math.min(100, (coverage * 0.62 + precision * 0.38) * 115));
+    var minInk = Math.max(25, Math.min(60, Math.round(targetTotal * 0.15)));
+    if (inkTotal < minInk || targetTotal === 0) return { stars: 0, pct: 0, reason: "little" };
+
+    // Distance-tolerant matching so thin pens & careful kid tracing pass accurately
+    function hasNeighbor(mask, x, y, r) {
+      var y0 = Math.max(0, y - r), y1 = Math.min(sample - 1, y + r);
+      var x0 = Math.max(0, x - r), x1 = Math.min(sample - 1, x + r);
+      for (var yy = y0; yy <= y1; yy++) {
+        var row = yy * sample;
+        for (var xx = x0; xx <= x1; xx++) {
+          if (mask[row + xx]) return true;
+        }
+      }
+      return false;
+    }
+
+    var covHits = 0;
+    var precHits = 0;
+    for (var y = 0; y < sample; y++) {
+      var row = y * sample;
+      for (var x = 0; x < sample; x++) {
+        var idx = row + x;
+        if (tMask[idx] && hasNeighbor(uMask, x, y, 3)) covHits += 1;
+        if (uMask[idx] && hasNeighbor(tMask, x, y, 4)) precHits += 1;
+      }
+    }
+
+    var coverage = covHits / targetTotal;
+    var precision = precHits / inkTotal;
+    var offTarget = inkTotal - precHits;
+    if ((inkTotal > Math.max(2200, targetTotal * 4.5) && precision < 0.55) || offTarget > Math.max(1200, targetTotal * 2.5)) {
+      return { stars: 0, pct: 10, reason: "scribble" };
+    }
+    var combined = Math.round(Math.min(100, (coverage * 0.62 + precision * 0.38) * 100));
     if (precision < 0.35) return { stars: 0, pct: Math.min(49, combined), reason: "precision" };
     if (coverage < 0.50) return { stars: 0, pct: Math.min(49, combined), reason: "coverage" };
     if (combined < 55) return { stars: 0, pct: combined, reason: "low_acc" };
