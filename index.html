@@ -643,7 +643,10 @@
             <h2 class="target-title" id="target-title">가로선</h2>
             <div class="target-sub" id="target-sub">왼쪽에서 오른쪽으로 쭉!</div>
           </div>
-          <button type="button" class="btn-big btn-soft" id="btn-guide" style="min-height:44px;font-size:14px;padding:0 12px">가이드 켜짐</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-big btn-soft" id="btn-stroke-anim" style="min-height:44px;font-size:14px;padding:0 12px">▶ 획순 보기</button>
+            <button type="button" class="btn-big btn-soft" id="btn-guide" style="min-height:44px;font-size:14px;padding:0 12px">가이드 켜짐</button>
+          </div>
         </div>
 
         <div class="board-wrap" id="board-wrap">
@@ -7330,27 +7333,311 @@
     ctx.restore();
   }
 
-  function drawBadge(ctx, x, y, txt) {
+  function drawBadge(ctx, x, y, txt, radius) {
+    var r = radius || 13;
     ctx.save();
     ctx.fillStyle = "#E53935";
     ctx.beginPath();
-    ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = "#fff";
-    ctx.font = "700 16px Pretendard, sans-serif";
+    ctx.font = "700 " + Math.round(r * 1.1) + "px Pretendard, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(txt, x, y + 1);
+    ctx.fillText(txt, x, y + 0.5);
     ctx.restore();
   }
 
+  // ===== Hangul Stroke Order Generator =====
+  var CHO_LIST = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  var JUNG_LIST = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+  var JONG_LIST = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  var DOUBLE_CONS = { "ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ" };
+  var SPLIT_JONG = { "ㄳ":["ㄱ","ㅅ"],"ㄵ":["ㄴ","ㅈ"],"ㄶ":["ㄴ","ㅎ"],"ㄺ":["ㄹ","ㄱ"],"ㄻ":["ㄹ","ㅁ"],"ㄼ":["ㄹ","ㅂ"],"ㄽ":["ㄹ","ㅅ"],"ㄾ":["ㄹ","ㅌ"],"ㄿ":["ㄹ","ㅍ"],"ㅀ":["ㄹ","ㅎ"],"ㅄ":["ㅂ","ㅅ"] };
+  var V_VOWELS = { "ㅏ":1,"ㅐ":1,"ㅑ":1,"ㅒ":1,"ㅓ":1,"ㅔ":1,"ㅕ":1,"ㅖ":1,"ㅣ":1 };
+  var H_VOWELS = { "ㅗ":1,"ㅛ":1,"ㅜ":1,"ㅠ":1,"ㅡ":1 };
+  var C_VOWELS = { "ㅘ":["ㅗ","ㅏ"],"ㅙ":["ㅗ","ㅐ"],"ㅚ":["ㅗ","ㅣ"],"ㅝ":["ㅜ","ㅓ"],"ㅞ":["ㅜ","ㅔ"],"ㅟ":["ㅜ","ㅣ"],"ㅢ":["ㅡ","ㅣ"] };
+
+  function makeCirclePts(cx, cy, rx, ry, steps) {
+    var pts = [];
+    var n = steps || 20;
+    for (var i = 0; i <= n; i++) {
+      var a = -Math.PI / 2 - (Math.PI * 2 * i) / n;
+      pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+    }
+    return pts;
+  }
+
+  function mapStroke(pts, bx, by, bw, bh) {
+    return pts.map(function (p) { return [bx + p[0] * bw, by + p[1] * bh]; });
+  }
+
+  function jamoRawStrokes(ch) {
+    if (ch === "ㄱ") return [[[0.16,0.22],[0.84,0.22],[0.80,0.84]]];
+    if (ch === "ㄴ") return [[[0.22,0.16],[0.22,0.82],[0.86,0.82]]];
+    if (ch === "ㄷ") return [[[0.20,0.20],[0.82,0.20]],[[0.20,0.20],[0.20,0.82],[0.84,0.82]]];
+    if (ch === "ㄹ") return [[[0.18,0.16],[0.82,0.16],[0.82,0.48]],[[0.18,0.48],[0.82,0.48]],[[0.18,0.48],[0.18,0.84],[0.86,0.84]]];
+    if (ch === "ㅁ") return [[[0.20,0.18],[0.20,0.82]],[[0.20,0.18],[0.82,0.18],[0.82,0.82]],[[0.20,0.82],[0.82,0.82]]];
+    if (ch === "ㅂ") return [[[0.22,0.16],[0.22,0.84]],[[0.78,0.16],[0.78,0.84]],[[0.22,0.48],[0.78,0.48]],[[0.22,0.82],[0.78,0.82]]];
+    if (ch === "ㅅ") return [[[0.52,0.16],[0.14,0.84]],[[0.50,0.42],[0.86,0.84]]];
+    if (ch === "ㅇ") return [makeCirclePts(0.50, 0.50, 0.34, 0.34, 22)];
+    if (ch === "ㅈ") return [[[0.16,0.20],[0.84,0.20],[0.16,0.84]],[[0.50,0.44],[0.84,0.84]]];
+    if (ch === "ㅊ") return [[[0.50,0.06],[0.50,0.20]],[[0.16,0.26],[0.84,0.26],[0.16,0.86]],[[0.50,0.48],[0.84,0.86]]];
+    if (ch === "ㅋ") return [[[0.18,0.20],[0.84,0.20],[0.80,0.84]],[[0.18,0.50],[0.80,0.50]]];
+    if (ch === "ㅌ") return [[[0.18,0.18],[0.82,0.18]],[[0.18,0.50],[0.76,0.50]],[[0.18,0.18],[0.18,0.84],[0.84,0.84]]];
+    if (ch === "ㅍ") return [[[0.16,0.20],[0.84,0.20]],[[0.34,0.20],[0.34,0.82]],[[0.66,0.20],[0.66,0.82]],[[0.16,0.82],[0.84,0.82]]];
+    if (ch === "ㅎ") return [[[0.50,0.06],[0.50,0.18]],[[0.16,0.25],[0.84,0.25]],makeCirclePts(0.50, 0.60, 0.25, 0.23, 20)];
+    if (DOUBLE_CONS[ch]) {
+      var base = jamoRawStrokes(DOUBLE_CONS[ch]);
+      return base.map(function (st) { return mapStroke(st, 0.02, 0, 0.46, 1); })
+        .concat(base.map(function (st) { return mapStroke(st, 0.52, 0, 0.46, 1); }));
+    }
+    if (ch === "ㅏ") return [[[0.30,0.10],[0.30,0.90]],[[0.30,0.50],[0.78,0.50]]];
+    if (ch === "ㅑ") return [[[0.30,0.10],[0.30,0.90]],[[0.30,0.36],[0.78,0.36]],[[0.30,0.62],[0.78,0.62]]];
+    if (ch === "ㅓ") return [[[0.20,0.50],[0.68,0.50]],[[0.68,0.10],[0.68,0.90]]];
+    if (ch === "ㅕ") return [[[0.20,0.36],[0.68,0.36]],[[0.20,0.62],[0.68,0.62]],[[0.68,0.10],[0.68,0.90]]];
+    if (ch === "ㅗ") return [[[0.50,0.18],[0.50,0.72]],[[0.12,0.72],[0.88,0.72]]];
+    if (ch === "ㅛ") return [[[0.36,0.18],[0.36,0.72]],[[0.64,0.18],[0.64,0.72]],[[0.12,0.72],[0.88,0.72]]];
+    if (ch === "ㅜ") return [[[0.12,0.28],[0.88,0.28]],[[0.50,0.28],[0.50,0.82]]];
+    if (ch === "ㅠ") return [[[0.12,0.28],[0.88,0.28]],[[0.36,0.28],[0.36,0.82]],[[0.64,0.28],[0.64,0.82]]];
+    if (ch === "ㅡ") return [[[0.12,0.50],[0.88,0.50]]];
+    if (ch === "ㅣ") return [[[0.50,0.10],[0.50,0.90]]];
+    if (ch === "ㅐ") return [[[0.24,0.10],[0.24,0.90]],[[0.24,0.50],[0.68,0.50]],[[0.68,0.10],[0.68,0.90]]];
+    if (ch === "ㅒ") return [[[0.24,0.10],[0.24,0.90]],[[0.24,0.36],[0.68,0.36]],[[0.24,0.62],[0.68,0.62]],[[0.68,0.10],[0.68,0.90]]];
+    if (ch === "ㅔ") return [[[0.14,0.50],[0.48,0.50]],[[0.48,0.10],[0.48,0.90]],[[0.76,0.10],[0.76,0.90]]];
+    if (ch === "ㅖ") return [[[0.14,0.36],[0.48,0.36]],[[0.14,0.62],[0.48,0.62]],[[0.48,0.10],[0.48,0.90]],[[0.76,0.10],[0.76,0.90]]];
+    if (C_VOWELS[ch]) {
+      var parts = C_VOWELS[ch];
+      var hS = jamoRawStrokes(parts[0]).map(function (st) { return mapStroke(st, 0.04, 0.44, 0.54, 0.46); });
+      var vS = jamoRawStrokes(parts[1]).map(function (st) { return mapStroke(st, 0.56, 0.10, 0.40, 0.80); });
+      return hS.concat(vS);
+    }
+    return [];
+  }
+
+  function placeJamo(ch, bx, by, bw, bh) {
+    if (SPLIT_JONG[ch]) {
+      var sp = SPLIT_JONG[ch];
+      var a = jamoRawStrokes(sp[0]).map(function (st) { return mapStroke(st, bx, by, bw * 0.48, bh); });
+      var b = jamoRawStrokes(sp[1]).map(function (st) { return mapStroke(st, bx + bw * 0.52, by, bw * 0.48, bh); });
+      return a.concat(b);
+    }
+    return jamoRawStrokes(ch).map(function (st) { return mapStroke(st, bx, by, bw, bh); });
+  }
+
+  function syllableStrokes(ch, bx, by, bw, bh) {
+    var code = ch.charCodeAt(0);
+    // Standalone jamo
+    if (code >= 0x3131 && code <= 0x3163) {
+      return placeJamo(ch, bx + bw * 0.08, by + bh * 0.08, bw * 0.84, bh * 0.84);
+    }
+    // Composed Hangul syllable
+    if (code >= 0xAC00 && code <= 0xD7A3) {
+      var sIdx = code - 0xAC00;
+      var cho = CHO_LIST[Math.floor(sIdx / 588)];
+      var jung = JUNG_LIST[Math.floor((sIdx % 588) / 28)];
+      var jong = JONG_LIST[sIdx % 28];
+      var topH = jong ? bh * 0.62 : bh * 0.90;
+      var topY = by + (jong ? bh * 0.04 : bh * 0.06);
+      var out = [];
+
+      if (V_VOWELS[jung]) {
+        out = out.concat(placeJamo(cho, bx + bw * 0.06, topY + topH * 0.08, bw * 0.44, topH * 0.84));
+        out = out.concat(placeJamo(jung, bx + bw * 0.52, topY, bw * 0.42, topH));
+      } else if (H_VOWELS[jung]) {
+        out = out.concat(placeJamo(cho, bx + bw * 0.14, topY, bw * 0.72, topH * 0.54));
+        out = out.concat(placeJamo(jung, bx + bw * 0.08, topY + topH * 0.54, bw * 0.84, topH * 0.44));
+      } else if (C_VOWELS[jung]) {
+        var cv = C_VOWELS[jung];
+        out = out.concat(placeJamo(cho, bx + bw * 0.10, topY, bw * 0.44, topH * 0.52));
+        out = out.concat(placeJamo(cv[0], bx + bw * 0.06, topY + topH * 0.52, bw * 0.52, topH * 0.46));
+        out = out.concat(placeJamo(cv[1], bx + bw * 0.58, topY, bw * 0.36, topH));
+      }
+
+      if (jong) {
+        out = out.concat(placeJamo(jong, bx + bw * 0.16, by + bh * 0.64, bw * 0.68, bh * 0.32));
+      }
+      return out;
+    }
+    return [];
+  }
+
+  function getItemStrokes(it, s) {
+    if (it.drawKind === "hline") return [[[s*0.18, s*0.5], [s*0.82, s*0.5]]];
+    if (it.drawKind === "vline") return [[[s*0.5, s*0.18], [s*0.5, s*0.82]]];
+    if (it.drawKind === "circle") return [makeCirclePts(s*0.5, s*0.5, s*0.28, s*0.28, 28)];
+    if (it.drawKind === "square") return [[[s*0.22,s*0.22],[s*0.78,s*0.22]],[[s*0.78,s*0.22],[s*0.78,s*0.78]],[[s*0.78,s*0.78],[s*0.22,s*0.78]],[[s*0.22,s*0.78],[s*0.22,s*0.22]]];
+    if (it.drawKind === "tri") return [[[s*0.5,s*0.18],[s*0.82,s*0.78]],[[s*0.82,s*0.78],[s*0.18,s*0.78]],[[s*0.18,s*0.78],[s*0.5,s*0.18]]];
+    if (it.drawKind === "slash") return [[[s*0.78, s*0.2], [s*0.22, s*0.8]]];
+    if (it.drawKind === "bslash") return [[[s*0.22, s*0.2], [s*0.78, s*0.8]]];
+    if (it.drawKind === "zigzag") return [[[s*0.22,s*0.24],[s*0.72,s*0.24],[s*0.28,s*0.76],[s*0.78,s*0.76]]];
+
+    var g = it.glyph || "";
+    var len = g.length;
+    if (!len) return [];
+    var ratio = len >= 3 ? 0.29 : (len === 2 ? 0.42 : 0.74);
+    var boxW = s * ratio * 0.96;
+    var boxH = s * ratio * 0.98;
+    var totalW = boxW * len;
+    var startX = (s - totalW) * 0.5;
+    var startY = s * 0.53 - boxH * 0.5;
+    var all = [];
+    for (var i = 0; i < len; i++) {
+      all = all.concat(syllableStrokes(g[i], startX + i * boxW, startY, boxW, boxH));
+    }
+    return all;
+  }
+
+  function drawStrokeGuides(ctx, it, s) {
+    if (it.drawKind) return; // line stages already draw their own badge
+    var strokes = getItemStrokes(it, s);
+    if (!strokes.length) return;
+    var len = (it.glyph || "").length;
+    var badgeR = len >= 3 ? 8 : (len === 2 ? 10 : 12);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(229,57,53,0.34)";
+    ctx.fillStyle = "rgba(229,57,53,0.48)";
+    ctx.lineWidth = len >= 3 ? 1.5 : 2;
+    ctx.setLineDash([4, 4]);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (var i = 0; i < strokes.length; i++) {
+      var pts = strokes[i];
+      if (!pts || pts.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.stroke();
+
+      // Tiny directional arrowhead at stroke end
+      var p1 = pts[pts.length - 2];
+      var p2 = pts[pts.length - 1];
+      var ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+      var alen = len >= 3 ? 5 : 7;
+      ctx.save();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(p2[0], p2[1]);
+      ctx.lineTo(p2[0] - alen * Math.cos(ang - 0.55), p2[1] - alen * Math.sin(ang - 0.55));
+      ctx.lineTo(p2[0] - alen * Math.cos(ang + 0.55), p2[1] - alen * Math.sin(ang + 0.55));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Draw numbered start badges on top so numbers are always legible
+    for (var j = 0; j < strokes.length; j++) {
+      var st = strokes[j];
+      if (!st || !st.length) continue;
+      drawBadge(ctx, st[0][0], st[0][1], String(j + 1), badgeR);
+    }
+  }
+
+  var animRaf = 0;
+  function stopStrokeAnim() {
+    if (animRaf) {
+      cancelAnimationFrame(animRaf);
+      animRaf = 0;
+    }
+  }
+
+  function playStrokeAnim() {
+    stopStrokeAnim();
+    var it = currentItem();
+    var strokes = getItemStrokes(it, boardSize);
+    if (!strokes.length) return;
+    if (!guideOn) {
+      guideOn = true;
+      el("btn-guide").textContent = "가이드 켜짐";
+    }
+    var idx = 0;
+    var seg = 0;
+    var t = 0;
+    var done = [];
+    var len = (it.glyph || "").length;
+    var badgeR = len >= 3 ? 8 : (len === 2 ? 10 : 12);
+
+    function step() {
+      renderMask(gCtx, it, "rgba(100,116,139,0.28)", Math.round(boardSize * 0.042), false, false);
+      // Draw already finished strokes
+      gCtx.save();
+      gCtx.strokeStyle = "rgba(229,57,53,0.75)";
+      gCtx.lineWidth = Math.max(3, Math.round(boardSize * 0.012));
+      gCtx.lineCap = "round";
+      gCtx.lineJoin = "round";
+      for (var d = 0; d < done.length; d++) {
+        var dp = done[d];
+        gCtx.beginPath();
+        gCtx.moveTo(dp[0][0], dp[0][1]);
+        for (var m = 1; m < dp.length; m++) gCtx.lineTo(dp[m][0], dp[m][1]);
+        gCtx.stroke();
+        drawBadge(gCtx, dp[0][0], dp[0][1], String(d + 1), badgeR);
+      }
+      gCtx.restore();
+
+      if (idx >= strokes.length) {
+        animRaf = 0;
+        drawGuide();
+        return;
+      }
+
+      var cur = strokes[idx];
+      var p0 = cur[seg];
+      var p1 = cur[seg + 1];
+      var cx = p0[0] + (p1[0] - p0[0]) * t;
+      var cy = p0[1] + (p1[1] - p0[1]) * t;
+
+      // Active stroke progress
+      gCtx.save();
+      gCtx.strokeStyle = "#E53935";
+      gCtx.lineWidth = Math.max(4, Math.round(boardSize * 0.016));
+      gCtx.lineCap = "round";
+      gCtx.lineJoin = "round";
+      gCtx.beginPath();
+      gCtx.moveTo(cur[0][0], cur[0][1]);
+      for (var k = 1; k <= seg; k++) gCtx.lineTo(cur[k][0], cur[k][1]);
+      gCtx.lineTo(cx, cy);
+      gCtx.stroke();
+      gCtx.fillStyle = "#FFD60A";
+      gCtx.strokeStyle = "#E53935";
+      gCtx.lineWidth = 3;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, badgeR * 0.75, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+      gCtx.restore();
+      drawBadge(gCtx, cur[0][0], cur[0][1], String(idx + 1), badgeR);
+
+      t += cur.length > 6 ? 0.45 : 0.065;
+      if (t >= 1) {
+        t = 0;
+        seg += 1;
+        if (seg >= cur.length - 1) {
+          done.push(cur);
+          idx += 1;
+          seg = 0;
+        }
+      }
+      animRaf = requestAnimationFrame(step);
+    }
+    animRaf = requestAnimationFrame(step);
+  }
+
   function drawGuide() {
+    stopStrokeAnim();
     var it = currentItem();
     if (!guideOn) {
       gCtx.clearRect(0, 0, boardSize, boardSize);
       return;
     }
     renderMask(gCtx, it, "rgba(100,116,139,0.28)", Math.round(boardSize * 0.042), true, false);
+    drawStrokeGuides(gCtx, it, boardSize);
   }
 
   function clearInk() {
@@ -8068,6 +8355,10 @@
         x.classList.toggle("active", x === p);
       });
     });
+  });
+
+  el("btn-stroke-anim").addEventListener("click", function () {
+    playStrokeAnim();
   });
 
   el("btn-guide").addEventListener("click", function () {
