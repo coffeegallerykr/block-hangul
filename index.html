@@ -7324,7 +7324,7 @@
     } else {
       var len = (it.glyph || "").length;
       var ratio = len >= 3 ? 0.29 : (len === 2 ? 0.42 : 0.74);
-      var weight = isScoreMask ? "600 " : "300 ";
+      var weight = isScoreMask ? "500 " : "100 ";
       ctx.font = weight + Math.round(s * ratio) + "px Pretendard, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -7564,11 +7564,11 @@
     var badgeR = len >= 3 ? 8 : (len === 2 ? 10 : 12);
 
     function step() {
-      renderMask(gCtx, it, "rgba(100,116,139,0.28)", Math.round(boardSize * 0.042), false, false);
+      renderMask(gCtx, it, "rgba(100,116,139,0.28)", Math.round(boardSize * 0.016), false, false);
       // Draw already finished strokes
       gCtx.save();
       gCtx.strokeStyle = "rgba(229,57,53,0.75)";
-      gCtx.lineWidth = Math.max(3, Math.round(boardSize * 0.012));
+      gCtx.lineWidth = Math.max(2, Math.round(boardSize * 0.008));
       gCtx.lineCap = "round";
       gCtx.lineJoin = "round";
       for (var d = 0; d < done.length; d++) {
@@ -7596,7 +7596,7 @@
       // Active stroke progress
       gCtx.save();
       gCtx.strokeStyle = "#E53935";
-      gCtx.lineWidth = Math.max(4, Math.round(boardSize * 0.016));
+      gCtx.lineWidth = Math.max(3, Math.round(boardSize * 0.011));
       gCtx.lineCap = "round";
       gCtx.lineJoin = "round";
       gCtx.beginPath();
@@ -7636,7 +7636,7 @@
       gCtx.clearRect(0, 0, boardSize, boardSize);
       return;
     }
-    renderMask(gCtx, it, "rgba(100,116,139,0.28)", Math.round(boardSize * 0.042), true, false);
+    renderMask(gCtx, it, "rgba(100,116,139,0.34)", Math.round(boardSize * 0.016), true, false);
     drawStrokeGuides(gCtx, it, boardSize);
   }
 
@@ -7662,7 +7662,7 @@
     drawing = true;
     hasInk = true;
     lastX = p.x; lastY = p.y;
-    var w = brushBig ? Math.round(boardSize * 0.05) : Math.round(boardSize * 0.032);
+    var w = brushBig ? Math.round(boardSize * 0.032) : Math.round(boardSize * 0.018);
     dCtx.fillStyle = penColor;
     dCtx.beginPath();
     dCtx.arc(p.x, p.y, w / 2, 0, Math.PI * 2);
@@ -7673,7 +7673,7 @@
     if (!drawing) return;
     e.preventDefault();
     var p = getPos(e);
-    var w = brushBig ? Math.round(boardSize * 0.05) : Math.round(boardSize * 0.032);
+    var w = brushBig ? Math.round(boardSize * 0.032) : Math.round(boardSize * 0.018);
     dCtx.strokeStyle = penColor;
     dCtx.lineWidth = w;
     dCtx.lineCap = "round";
@@ -7694,7 +7694,7 @@
 
   // Score drawing vs guide mask using an offscreen canvas
   function scoreDrawing() {
-    if (!hasInk) return { stars: 0, pct: 0 };
+    if (!hasInk) return { stars: 0, pct: 0, reason: "empty" };
     var sample = 120;
     var mCv = document.createElement("canvas");
     var uCv = document.createElement("canvas");
@@ -7706,7 +7706,7 @@
     // Draw scaled target mask
     var origSize = boardSize;
     boardSize = sample;
-    renderMask(mCtx, currentItem(), "#000", Math.round(sample * 0.11), false, true);
+    renderMask(mCtx, currentItem(), "#000", Math.round(sample * 0.08), false, true);
     boardSize = origSize;
 
     // Draw user's strokes scaled down
@@ -7726,12 +7726,14 @@
       }
       if (isU) inkTotal += 1;
     }
-    if (inkTotal < 30 || targetTotal === 0) return { stars: 0, pct: 0 };
+    if (inkTotal < 120 || targetTotal === 0) return { stars: 0, pct: 0, reason: "little" };
     var coverage = hit / targetTotal;
     // Slight penalty if user scribbled the entire screen blindly
     var precision = hit / inkTotal;
-    var combined = Math.round(Math.min(100, (coverage * 0.72 + precision * 0.28) * 145));
-    var stars = combined >= 68 ? 3 : (combined >= 40 ? 2 : 1);
+    var combined = Math.round(Math.min(100, (coverage * 0.72 + precision * 0.28) * 155));
+    if (coverage < 0.35) return { stars: 0, pct: Math.min(35, combined), reason: "coverage" };
+    if (precision < 0.16) return { stars: 0, pct: Math.min(35, combined), reason: "precision" };
+    var stars = combined >= 72 ? 3 : (combined >= 48 ? 2 : 1);
     return { stars: stars, pct: Math.min(100, combined) };
   }
 
@@ -8375,9 +8377,21 @@
   el("btn-check").addEventListener("click", function () {
     var res = scoreDrawing();
     if (res.stars === 0) {
-      el("acc-text").textContent = "먼저 글자를 따라 써본 뒤 눌러주세요!";
+      var msg = "먼저 글자를 따라 써본 뒤 눌러주세요!";
+      if (res.reason === "little") msg = "글자를 조금 더 끝까지 써 주세요!";
+      else if (res.reason === "coverage") msg = "아직 안 쓴 획이 있어요! 글자 위를 끝까지 따라 써 주세요.";
+      else if (res.reason === "precision") msg = "가이드 글자 선 위를 따라 천천히 써 주세요!";
+      el("acc-bar").style.width = res.pct + "%";
+      el("acc-text").textContent = msg;
+      el("live-tip").textContent = "✏️ " + msg;
+      el("live-tip").style.color = "#DC2626";
+      setTimeout(function () {
+        el("live-tip").style.color = "";
+      }, 2500);
       return;
     }
+    el("live-tip").textContent = "애플펜슬이나 손가락으로 그려요!";
+    el("live-tip").style.color = "";
     el("acc-bar").style.width = res.pct + "%";
     el("acc-text").innerHTML = "정확도 <strong>" + res.pct + "%</strong> · 별 " + res.stars + "개!";
     var it = currentItem();
