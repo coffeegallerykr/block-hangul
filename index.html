@@ -7761,13 +7761,14 @@
       if (isU) inkTotal += 1;
     }
     if (inkTotal < 120 || targetTotal === 0) return { stars: 0, pct: 0, reason: "little" };
-    if (inkTotal > targetTotal * 3.8) return { stars: 0, pct: 10, reason: "scribble" };
+    if (inkTotal > targetTotal * 2.6) return { stars: 0, pct: 10, reason: "scribble" };
     var coverage = hit / targetTotal;
     var precision = hit / inkTotal;
-    var combined = Math.round(Math.min(100, (coverage * 0.68 + precision * 0.32) * 155));
-    if (precision < 0.25) return { stars: 0, pct: Math.min(35, combined), reason: "precision" };
-    if (coverage < 0.42) return { stars: 0, pct: Math.min(35, combined), reason: "coverage" };
-    var stars = combined >= 74 ? 3 : (combined >= 50 ? 2 : 1);
+    var combined = Math.round(Math.min(100, (coverage * 0.62 + precision * 0.38) * 115));
+    if (precision < 0.35) return { stars: 0, pct: Math.min(49, combined), reason: "precision" };
+    if (coverage < 0.50) return { stars: 0, pct: Math.min(49, combined), reason: "coverage" };
+    if (combined < 55) return { stars: 0, pct: combined, reason: "low_acc" };
+    var stars = combined >= 80 ? 3 : (combined >= 68 ? 2 : 1);
     return { stars: stars, pct: Math.min(100, combined) };
   }
 
@@ -8599,6 +8600,9 @@
         msg = "막 쓰지 말고 가이드 글자 선 위를 천천히 따라 써 주세요!";
       } else if (res.reason === "coverage") {
         msg = "아직 안 쓴 획이 있어요! 글자 위를 끝까지 따라 써 주세요.";
+      } else if (res.reason === "low_acc") {
+        title = "조금 더 정확하게!";
+        msg = "정확도가 " + res.pct + "%예요. 55% 이상으로 가이드 선 위를 예쁘게 다시 써 주세요!";
       }
       el("rt-title").textContent = title;
       el("rt-msg").textContent = msg;
