@@ -8472,6 +8472,33 @@
     renderTarget();
   }
 
+  function jumpToFirstUnwritten() {
+    var cur = currentItem();
+    if (cur && getStars(cur.id) === 0) return false;
+    // Check current world first
+    var cw = WORLDS[worldIdx];
+    for (var i = 0; i < cw.items.length; i++) {
+      if (getStars(cw.items[i].id) === 0) {
+        itemIdx = i;
+        sKey("bh_item", itemIdx);
+        return true;
+      }
+    }
+    // Otherwise find first unwritten across all worlds
+    for (var w = 0; w < WORLDS.length; w++) {
+      for (var j = 0; j < WORLDS[w].items.length; j++) {
+        if (getStars(WORLDS[w].items[j].id) === 0) {
+          worldIdx = w;
+          itemIdx = j;
+          sKey("bh_world", worldIdx);
+          sKey("bh_item", itemIdx);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   // Tabs
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
     t.addEventListener("click", function () {
@@ -8483,7 +8510,11 @@
       el("view-dex").classList.toggle("hidden", name !== "dex");
       el("view-parent").classList.toggle("hidden", name !== "parent");
       if (name === "dex") renderDex();
-      if (name === "play") setTimeout(resizeCanvases, 20);
+      if (name === "play") {
+        jumpToFirstUnwritten();
+        renderPlay();
+        setTimeout(resizeCanvases, 20);
+      }
     });
   });
 
@@ -8694,6 +8725,7 @@
   });
 
   window.addEventListener("resize", resizeCanvases);
+  jumpToFirstUnwritten();
   renderPlay();
   setTimeout(resizeCanvases, 30);
 })();
