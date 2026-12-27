@@ -7674,9 +7674,25 @@
     renderMask(gCtx, it, "rgba(100,116,139,0.34)", Math.round(boardSize * 0.016), true, false);
   }
 
+  var totalReversals = 0;
+  var maxStrokeReversals = 0;
+  var curStrokeReversals = 0;
+  var curStrokeLen = 0;
+  var maxStrokeLen = 0;
+  var totalPathLen = 0;
+  var dirAnchorX = 0, dirAnchorY = 0;
+  var prevDx = 0, prevDy = 0, hasPrevDir = false;
+
   function clearInk() {
     dCtx.clearRect(0, 0, boardSize, boardSize);
     hasInk = false;
+    totalReversals = 0;
+    maxStrokeReversals = 0;
+    curStrokeReversals = 0;
+    curStrokeLen = 0;
+    maxStrokeLen = 0;
+    totalPathLen = 0;
+    hasPrevDir = false;
     el("acc-bar").style.width = "0%";
     el("acc-text").innerHTML = '가이드 선 위를 잘 따라 그릴수록 <strong>별 3개 + 황금 보물</strong> 확률이 올라가요!';
   }
@@ -7696,6 +7712,10 @@
     drawing = true;
     hasInk = true;
     lastX = p.x; lastY = p.y;
+    dirAnchorX = p.x; dirAnchorY = p.y;
+    hasPrevDir = false;
+    curStrokeReversals = 0;
+    curStrokeLen = 0;
     var w = brushBig ? Math.round(boardSize * 0.032) : Math.round(boardSize * 0.018);
     dCtx.fillStyle = penColor;
     dCtx.beginPath();
@@ -7716,6 +7736,27 @@
     dCtx.moveTo(lastX, lastY);
     dCtx.lineTo(p.x, p.y);
     dCtx.stroke();
+    var stepDist = Math.hypot(p.x - lastX, p.y - lastY);
+    curStrokeLen += stepDist;
+    totalPathLen += stepDist;
+    if (curStrokeLen > maxStrokeLen) maxStrokeLen = curStrokeLen;
+    var adx = p.x - dirAnchorX;
+    var ady = p.y - dirAnchorY;
+    var aLen = Math.hypot(adx, ady);
+    if (aLen >= boardSize * 0.028) {
+      var ux = adx / aLen, uy = ady / aLen;
+      if (hasPrevDir) {
+        var dot = prevDx * ux + prevDy * uy;
+        if (dot < -0.35) {
+          curStrokeReversals += 1;
+          totalReversals += 1;
+          if (curStrokeReversals > maxStrokeReversals) maxStrokeReversals = curStrokeReversals;
+        }
+      }
+      prevDx = ux; prevDy = uy;
+      hasPrevDir = true;
+      dirAnchorX = p.x; dirAnchorY = p.y;
+    }
     lastX = p.x; lastY = p.y;
   });
 
@@ -7729,6 +7770,12 @@
   // Score drawing vs guide mask using an offscreen canvas
   function scoreDrawing() {
     if (!hasInk) return { stars: 0, pct: 0, reason: "empty" };
+    var curIt = currentItem();
+    if (curIt && curIt.drawKind !== "zigzag") {
+      if (maxStrokeReversals >= 4 || totalReversals >= 6 || maxStrokeLen > boardSize * 4.2) {
+        return { stars: 0, pct: 10, reason: "zigzag" };
+      }
+    }
     var sample = 120;
     var mCv = document.createElement("canvas");
     var uCv = document.createElement("canvas");
@@ -8592,6 +8639,9 @@
       var msg = "먼저 글자를 따라 써본 뒤 눌러주세요!";
       if (res.reason === "little") {
         msg = "글자가 너무 짧아요. 끝까지 따라 써 주세요!";
+      } else if (res.reason === "zigzag") {
+        title = "지그재그는 안 돼요!";
+        msg = "왔다 갔다 막 문지르지 말고, 한 획씩 천천히 예쁘게 써 주세요!";
       } else if (res.reason === "scribble") {
         title = "낙서는 안 돼요!";
         msg = "화면에 낙서가 너무 많아요. 지우고 글자만 예쁘게 따라 써 주세요!";
